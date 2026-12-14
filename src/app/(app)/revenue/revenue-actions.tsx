@@ -1,11 +1,12 @@
 "use client";
+import { myDateIso } from "@/lib/utils";
 import { ActionButton } from "@/components/action-button";
 import { useT } from "@/lib/i18n/client";
 import { titleCase } from "@/lib/utils";
 import { createIncome, voidIncome } from "./actions";
 
 type Opt = { value: string; label: string };
-const today = () => new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
+const today = () => myDateIso();
 
 export function AddIncome({ units, currencies, accounts, rates }: { units: Opt[]; currencies: Opt[]; accounts: Opt[]; rates: Record<string, number> }) {
   const { t } = useT();

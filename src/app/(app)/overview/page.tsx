@@ -74,7 +74,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         <Stat label={t("dash.expenses")} value={formatMoney(expenses)} sub={t("dash.records", { count: s.expenses_count ?? 0 })} href={`/expenses?${range}&status=approved`} />
         <Stat label={t("dash.net")} value={formatMoney(net)} tone={net >= 0 ? "positive" : "negative"} href={`/reports?${q}`} />
         <Stat label={t("dash.cash_flow")} value={formatMoney(cashNet)} sub={t("dash.in_out", { in: formatMoney(s.cash_in, "MYR", { compact: true }), out: formatMoney(s.cash_out, "MYR", { compact: true }) })} href={`/bank?${range}`} />
-        <Stat label={t("dash.bank_balance")} value={formatMoney(s.bank_balance)} sub={`${s.accounts_count ?? 0} accounts`} href="/bank" />
+        <Stat label={t("dash.bank_balance")} value={formatMoney(s.bank_balance)} sub={t("dash.accounts_n", { n: s.accounts_count ?? 0 })} href="/bank" />
         <Stat label={t("dash.pending_claims")} value={formatMoney(s.pending_claims_amount)} sub={t("dash.records", { count: s.pending_claims_count ?? 0 })} href="/claims?status=pending_approval" tone={num(s.pending_claims_count) ? "warning" : undefined} />
         <Stat label={t("dash.approved_claims")} value={formatMoney(s.approved_claims_amount)} sub={t("dash.records", { count: s.approved_claims_count ?? 0 })} href="/claims?status=approved" />
         <Stat label={t("dash.outstanding_invoices")} value={formatMoney(s.outstanding_invoices_amount)} sub={t("dash.records", { count: s.outstanding_invoices_count ?? 0 })} href="/sales-invoices?status=outstanding" />

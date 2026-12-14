@@ -26,3 +26,8 @@ export function formatDateTime(d: string | Date | null | undefined) {
 export function pgSearch(s: string) {
   return s.replace(/[%_,()\\]/g, " ").trim();
 }
+
+/** Calendar date in Malaysia (UTC+8) as YYYY-MM-DD, optionally offset by whole days. Client- and server-safe. */
+export function myDateIso(offsetDays = 0) {
+  return new Date(Date.now() + 8 * 3600_000 + offsetDays * 86400_000).toISOString().slice(0, 10);
+}

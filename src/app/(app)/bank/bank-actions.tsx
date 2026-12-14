@@ -1,4 +1,5 @@
 "use client";
+import { myDateIso } from "@/lib/utils";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -10,7 +11,7 @@ import { useT } from "@/lib/i18n/client";
 import { addTransaction, createAccount, createTransfer, importTransactions, setAccountActive, voidTransaction } from "./actions";
 
 type Opt = { value: string; label: string };
-const today = () => new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
+const today = () => myDateIso();
 
 export function AddAccount({ currencies }: { currencies: Opt[] }) {
   const { t } = useT();

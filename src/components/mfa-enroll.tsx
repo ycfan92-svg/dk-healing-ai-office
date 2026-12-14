@@ -17,7 +17,11 @@ export function MfaEnroll({ redirectTo }: { redirectTo?: string }) {
     const { data } = await createClient().auth.mfa.listFactors();
     setVerified((data?.totp ?? []).filter((f) => f.status === "verified"));
   }
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    let live = true;
+    createClient().auth.mfa.listFactors().then(({ data }) => { if (live) setVerified((data?.totp ?? []).filter((f) => f.status === "verified")); });
+    return () => { live = false; };
+  }, []);
 
   async function start() {
     setBusy(true);

@@ -10,6 +10,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { PeriodFilter } from "@/components/period-filter";
 
+function Line({ label, value, bold, indent }: { label: string; value: number; bold?: boolean; indent?: boolean }) {
+  return (
+    <div className={`flex justify-between py-1.5 text-sm ${bold ? "border-t border-border font-semibold" : ""} ${indent ? "pl-4 text-muted" : ""}`}><span>{label}</span><span className="tabular">{formatMoney(value)}</span></div>
+  );
+}
+
 export const metadata = { title: "Financial Reports" };
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -27,9 +33,6 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const expenses = (exp.data ?? []).reduce((a, r) => a + num(r.amount), 0);
   const fees = (inc.data ?? []).reduce((a, r) => a + num(r.gateway_fee) * num(r.exchange_rate), 0);
   const qs = `period=custom&from=${p.from}&to=${p.to}`;
-  const Line = ({ label, value, bold, indent }: { label: string; value: number; bold?: boolean; indent?: boolean }) => (
-    <div className={`flex justify-between py-1.5 text-sm ${bold ? "border-t border-border font-semibold" : ""} ${indent ? "pl-4 text-muted" : ""}`}><span>{label}</span><span className="tabular">{formatMoney(value)}</span></div>
-  );
   return (
     <div>
       <PageHeader title={t("rep.pnl")} description={`${formatDate(p.from)} – ${formatDate(p.to)} · ${t("rep.pnl_desc")}`}

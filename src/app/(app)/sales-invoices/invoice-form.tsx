@@ -1,4 +1,5 @@
 "use client";
+import { myDateIso } from "@/lib/utils";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
@@ -25,8 +26,8 @@ export function InvoiceForm({ id, initial, customers, units, currencies, latestR
   const { t, locale } = useT();
   const router = useRouter();
   const [pending, start] = useTransition();
-  const today = new Date().toISOString().slice(0, 10);
-  const due = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+  const today = myDateIso();
+  const due = myDateIso(14);
   const blank: Item = { description: "", quantity: "1", unit_price: "", discount: "0", tax_rate: String(defaults.tax_rate ?? 0) };
   const [v, setV] = useState<InvoiceFormValues>({
     customer_id: "", customer_name: "", customer_email: "", customer_phone: "", billing_address: "", customer_tin: "", business_unit_id: "",

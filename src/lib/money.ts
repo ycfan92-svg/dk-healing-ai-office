@@ -16,7 +16,10 @@ export function formatMoney(amount: number | string | null | undefined, currency
 
 /** Round half away from zero to 2 decimals (matches Postgres round()). */
 export function round2(n: number) {
-  return Math.sign(n) * Math.round(Math.abs(n) * 100 + Number.EPSILON) / 100;
+  if (!Number.isFinite(n)) return 0;
+  // decimal-string shifting avoids binary float errors (e.g. 1.005 * 100 = 100.49999…)
+  const shifted = Math.round(Number(`${Math.abs(n)}e2`));
+  return Math.sign(n) * Number(`${shifted}e-2`) || 0;
 }
 
 export function toMyr(amount: number, rate: number, currency: string) {

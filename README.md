@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DK Healing – AI Office Management System
 
-## Getting Started
+Internal finance & office system for DK Healing (Malaysia). Phase 1 covers:
 
-First, run the development server:
+- Login, roles & permissions (Owner, Director, Finance, Admin, Manager, Employee, Customer Service, Accountant), optional TOTP MFA
+- Dashboard (live data only, no hard-coded figures)
+- Expenses with approval workflow, AI Receipt Scanner (Claude vision OCR, uncertain fields flagged for human confirmation)
+- Claims (employee & founder reimbursements, approve → pay → close; an expense is counted once even after reimbursement)
+- Sales invoices (PDF, payments, official receipts, public payment page), supplier invoices (duplicate detection)
+- Revenue (cash basis), Bank & Cash (accounts, transfers excluded from income/expense, CSV import with de-duplication)
+- Accountant Portal: monthly package (11-sheet Excel + ZIP with receipts, claim forms, invoices, bank statements, payment proof), secure expiring download links, accountant requests
+- Excel exports for every report, month closing, customers, notifications, tasks, users, settings (company, logo, categories, business units, exchange rates), audit log
+- English / 简体中文, light / dark, desktop / tablet / mobile (PWA manifest)
+
+Records are never hard-deleted: they are voided, reversed or corrected, and every change is written to the audit log.
+
+## Tech stack
+
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Supabase (Postgres + RLS, Auth, Storage) · Anthropic Claude (OCR) · ExcelJS · archiver · @react-pdf/renderer · Resend
+
+## Quick start (local)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx supabase start            # requires Docker; applies supabase/migrations
+cp .env.example .env.local    # fill in values printed by `npx supabase status`
+node --env-file=.env.local scripts/create-owner.mjs you@example.com "Your Name"
+npm run dev                   # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Optional demo data (local only, every record labelled `[DEMO]`): `npm run seed:demo`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | Purpose |
+|---|---|
+| `npm run dev` / `build` / `start` | Develop / build / run production |
+| `npm run typecheck` / `lint` | TypeScript & ESLint |
+| `npm test` | Unit tests (money, periods, claims, OCR parsing, Excel) |
+| `npm run test:db` | Database permission & workflow tests against **local** Supabase |
+| `npm run db:types` | Regenerate `src/lib/database.types.ts` |
 
-## Learn More
+## Documentation
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) – 部署指南 (Supabase Cloud + Vercel)
+- [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) – 环境变量说明
+- [docs/TEST_PLAN.md](docs/TEST_PLAN.md) – 功能测试方案
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) – architecture, data model, accounting rules, security

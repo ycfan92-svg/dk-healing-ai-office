@@ -373,4 +373,5 @@ export const zh: Partial<Record<DictKey, string>> = {
   "users.reset_mfa": "重置双重验证",
   "users.reset_mfa_desc": "移除该用户的验证器，让他重新设置。",
   "users.deactivate_desc": "该用户将无法登录，其记录及历史会保留。",
+  "dash.accounts_n": "{n} 个账户",
 };

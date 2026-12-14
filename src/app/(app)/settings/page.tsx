@@ -44,8 +44,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     body = (
       <div className="space-y-4">
         <div className="grid gap-4 md:grid-cols-2">
-          <AssetUpload kind="logo" current={!!c?.logo_path} />
-          <AssetUpload kind="qr" current={!!c?.payment_qr_path} />
+          <AssetUpload kind="logo" current={c?.logo_path ?? null} />
+          <AssetUpload kind="qr" current={c?.payment_qr_path ?? null} />
         </div>
         <Card><CardHeader title={t("settings.company")} description={t("settings.company_desc")} /><CardBody><CompanyForm initial={init} /></CardBody></Card>
       </div>

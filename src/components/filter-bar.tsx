@@ -1,6 +1,6 @@
 "use client";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Search, X } from "lucide-react";
 import { Input, Select } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -13,8 +13,10 @@ export function FilterBar({ filters = [], dates = true, search = true }: { filte
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const [q, setQ] = useState(params.get("q") ?? "");
-  useEffect(() => setQ(params.get("q") ?? ""), [params]);
+  const qParam = params.get("q") ?? "";
+  const [q, setQ] = useState(qParam);
+  const [prevQ, setPrevQ] = useState(qParam);
+  if (prevQ !== qParam) { setPrevQ(qParam); setQ(qParam); } // keep the box in sync when the URL changes
 
   function update(key: string, value: string) {
     const sp = new URLSearchParams(params.toString());

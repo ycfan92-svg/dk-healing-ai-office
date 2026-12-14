@@ -1,4 +1,5 @@
 "use client";
+import { myDateIso } from "@/lib/utils";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -41,7 +42,7 @@ export function CompanyForm({ initial }: { initial: Record<string, string> }) {
   ]} />;
 }
 
-export function AssetUpload({ kind, current }: { kind: "logo" | "qr"; current: boolean }) {
+export function AssetUpload({ kind, current }: { kind: "logo" | "qr"; current: string | null }) {
   const { t } = useT();
   const router = useRouter();
   const ref = useRef<HTMLInputElement>(null);
@@ -50,7 +51,8 @@ export function AssetUpload({ kind, current }: { kind: "logo" | "qr"; current: b
     <Card>
       <CardHeader title={kind === "logo" ? t("co.logo") : t("co.qr")} description={kind === "logo" ? t("co.logo_desc") : t("co.qr_desc")} />
       <CardBody className="flex items-center gap-3">
-        {kind === "logo" && current && <img src={`/api/public/logo?v=${Date.now()}`} alt="" className="size-12 rounded-lg border border-border object-contain" />}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {kind === "logo" && current && <img src={`/api/public/logo?v=${encodeURIComponent(current)}`} alt="" className="size-12 rounded-lg border border-border object-contain" />}
         <span className="text-sm text-muted">{current ? t("co.uploaded") : t("co.not_uploaded")}</span>
         <input ref={ref} type="file" accept="image/png,image/jpeg" className="hidden" onChange={(e) => {
           const f = e.target.files?.[0];
@@ -97,7 +99,7 @@ export function RateButton({ currencies }: { currencies: { value: string; label:
     extra={[
       { name: "currency", label: t("common.currency"), type: "select", required: true, options: currencies },
       { name: "rate_to_myr", label: t("settings.rate_to_myr"), type: "number", required: true },
-      { name: "effective_date", label: t("settings.effective"), type: "date", required: true, defaultValue: new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10) },
+      { name: "effective_date", label: t("settings.effective"), type: "date", required: true, defaultValue: myDateIso() },
       { name: "source", label: t("settings.source"), defaultValue: "Bank Negara Malaysia" },
     ]}
     action={(v) => addRate(v)}>{t("settings.add_rate")}</ActionButton>;

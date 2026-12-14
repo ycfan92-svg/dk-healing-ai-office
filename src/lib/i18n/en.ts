@@ -387,6 +387,7 @@ export const en = {
   "users.reset_mfa": "Reset 2FA",
   "users.reset_mfa_desc": "Removes the user's authenticator so they can set it up again.",
   "users.deactivate_desc": "The user can no longer sign in. Their records and history are kept.",
+  "dash.accounts_n": "{n} account(s)",
 } as const;
 
 export type DictKey = keyof typeof en;

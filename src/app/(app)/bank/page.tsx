@@ -56,7 +56,7 @@ export default async function BankPage({ searchParams }: { searchParams: Promise
               </div>
               <p className="text-xl font-semibold tabular">{formatMoney(a.current_balance, a.currency!)}</p>
               <div className="flex items-center justify-between text-xs text-muted">
-                <span>{a.bank_name}{a.account_number_last4 ? ` ··${a.account_number_last4}` : ""} · {t("bank.last_tx")}: {formatDate(a.last_transaction_date)}</span>
+                <span>{[a.bank_name ? `${a.bank_name}${a.account_number_last4 ? ` ··${a.account_number_last4}` : ""}` : null, `${t("bank.last_tx")}: ${formatDate(a.last_transaction_date)}`].filter(Boolean).join(" · ")}</span>
                 <AccountToggle id={a.id!} active={!!a.is_active} />
               </div>
             </CardBody>
