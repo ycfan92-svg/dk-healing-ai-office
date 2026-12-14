@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests/unit",
     "test:db": "DB_TESTS=1 node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/db",
+    "db:bundle": "sh scripts/bundle-migrations.sh",
     "db:types": "supabase gen types typescript --local > src/lib/database.types.ts",
     "seed:demo": "node --env-file=.env.local scripts/seed-demo.mjs"
   },

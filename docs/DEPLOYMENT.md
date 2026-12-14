@@ -27,18 +27,14 @@
 2. Plan 选 **Free**，Region 选 **East US (Ohio)**。
 3. 设定一个强数据库密码，抄写保存好（备份时需要）。
 
-## 2. 套用数据库结构
+## 2. 建立数据库结构（网页操作，不需要终端机）
 
-在电脑上（需安装 Node.js 20 以上版本）打开终端机：
+1. 在 GitHub 打开 [`supabase/deploy/setup.sql`](../supabase/deploy/setup.sql)，按右上角的 **Copy raw file**（复制图示）。
+2. Supabase 后台左边选 **SQL Editor** → **New query**，贴上，按 **Run**。
+3. 如果出现 “destructive operation” 的提醒，按 **Run this query** 继续（这是全新项目，没有资料会被删除）。
+4. 看到 **Success. No rows returned** 就完成了。
 
-```bash
-git clone https://github.com/ycfan92-svg/dk-healing-ai-office.git
-cd dk-healing-ai-office
-npm install
-npx supabase login
-npx supabase link --project-ref <您的 project ref>   # 网址 https://supabase.com/dashboard/project/<ref> 中的那一段
-npx supabase db push                                 # 套用全部数据库迁移
-```
+> 会用终端机的人也可以改用 `npx supabase link` + `npx supabase db push`，结果相同。
 
 ## 3. 设定 Supabase 登录安全
 
@@ -75,13 +71,11 @@ Supabase 后台 → **Authentication**：
 
 ## 5. 建立第一个 Owner 帐号
 
-在项目文件夹建立 `.env.local`，填入第 4 步的四个值，然后执行：
+1. Supabase → **Authentication → Users → Add user → Create new user**：填您的邮箱和一个密码，勾选 **Auto Confirm User**，按 Create。
+2. 在 GitHub 打开 [`supabase/deploy/make_owner.sql`](../supabase/deploy/make_owner.sql) 复制内容，贴到 **SQL Editor → New query**，把两处 `YOUR-EMAIL@example.com` 换成您的邮箱，按 **Run**。结果显示 `role = owner` 即成功。
+3. 打开您的 Netlify 网址登录，到 **设置 → 安全** 绑定 MFA。之后员工和会计师都从 **用户管理 → 邀请用户** 加入。
 
-```bash
-node --env-file=.env.local scripts/create-owner.mjs 您的邮箱 "您的名字"
-```
-
-画面会显示一次性密码。登录后立刻到 **设置 → 个人资料** 修改密码，并到 **设置 → 安全** 绑定 MFA。之后员工和会计师都从 **用户管理 → 邀请用户** 加入。
+> 也可以用终端机执行 `node --env-file=.env.local scripts/create-owner.mjs 邮箱 "名字"`。
 
 ## 6. 开启免费每日备份（必做）
 
@@ -99,7 +93,7 @@ node --env-file=.env.local scripts/create-owner.mjs 您的邮箱 "您的名字"
 
 ## 8. 日后更新
 
-代码合并到 `main` 后 Netlify 自动部署（每次 15 credits）。若更新包含新的数据库迁移，在电脑执行 `npx supabase db push`。
+代码合并到 `main` 后 Netlify 自动部署（每次 15 credits）。若更新包含新的数据库迁移，只需在 SQL Editor 运行新增的那个迁移文件（`supabase/migrations/` 中最新的文件），或在电脑执行 `npx supabase db push`。
 
 ## 9. 以后要升级时
 
