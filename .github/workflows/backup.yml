@@ -1,0 +1,53 @@
+# Daily encrypted database backup (free: GitHub Actions on a private repo).
+# Also keeps a Supabase Free project active so it is not paused for inactivity.
+#
+# Repository secrets needed (Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL  – Session pooler connection string (IPv4), from Supabase → Connect
+#   BACKUP_PASSWORD  – a long password used to encrypt the backup. Keep a copy offline!
+#
+# Backups are kept as workflow artifacts for 90 days (Actions → Daily backup → a run → Artifacts).
+# Restore steps: docs/BACKUP.md
+name: Daily backup
+
+on:
+  schedule:
+    - cron: "30 18 * * *" # 02:30 Malaysia time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+    steps:
+      - name: Check secrets
+        run: |
+          if [ -z "$DB_URL" ] || [ -z "$BACKUP_PASSWORD" ]; then
+            echo "::error::Set SUPABASE_DB_URL and BACKUP_PASSWORD repository secrets"; exit 1; fi
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+      - name: Dump database
+        run: |
+          mkdir backup && cd backup
+          supabase db dump --remote="$DB_URL" -f roles.sql --role-only
+          supabase db dump --remote="$DB_URL" -f schema.sql
+          supabase db dump --remote="$DB_URL" -f data.sql --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
+      - name: Encrypt
+        run: |
+          STAMP=$(TZ=Asia/Kuala_Lumpur date +%Y-%m-%d)
+          echo "STAMP=$STAMP" >> "$GITHUB_ENV"
+          tar -czf - backup | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:BACKUP_PASSWORD -out "dk-healing-db-$STAMP.tar.gz.enc"
+          rm -rf backup
+          ls -la
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dk-healing-db-${{ env.STAMP }}
+          path: dk-healing-db-*.tar.gz.enc
+          retention-days: 90
+          if-no-files-found: error
