@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #faf8f3;        /* ivory */
+  --surface: #ffffff;
+  --surface-2: #f4f1ea;
+  --foreground: #1f1f1f;        /* graphite */
+  --muted: #6b6a66;
+  --border: #e7e2d8;
+  --ring: #b8975a;
+  --gold: #b8975a;              /* champagne gold */
+  --gold-soft: #f3ead9;
+  --success: #2f7a4f;
+  --success-soft: #e6f2ea;
+  --warning: #9a6b12;
+  --warning-soft: #fbf1dc;
+  --danger: #b3412f;
+  --danger-soft: #f9e6e2;
+  --info: #3d5a80;
+  --info-soft: #e7edf5;
+  --chart-1: #a8782a;   /* revenue (validated palette) */
+  --chart-2: #3d63a8;   /* expenses */
+}
+
+.dark {
+  --background: #121212;
+  --surface: #1a1a1a;
+  --surface-2: #222220;
+  --foreground: #ecebe7;
+  --muted: #9b9a95;
+  --border: #2d2c29;
+  --ring: #c9a96e;
+  --gold: #c9a96e;
+  --gold-soft: #2c261b;
+  --success: #6cc08f;
+  --success-soft: #16261c;
+  --warning: #e0b55c;
+  --warning-soft: #2b2314;
+  --danger: #e88a78;
+  --danger-soft: #2e1a16;
+  --info: #8fb0d8;
+  --info-soft: #18212d;
+  --chart-1: #b88a3a;
+  --chart-2: #6a8fd6;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, monospace;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-feature-settings: "cv11", "ss01";
+}
+* { border-color: var(--border); }
+.tabular { font-variant-numeric: tabular-nums; }
+::selection { background: var(--gold-soft); }
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}
