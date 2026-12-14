@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FileDown, Pencil, Receipt } from "lucide-react";
-import { requireCapability } from "@/lib/auth";
+import { requireSession } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getAccounts } from "@/lib/data";
 import { getT } from "@/lib/i18n/server";
@@ -22,7 +23,9 @@ import { AccountantReviewCard } from "@/app/(app)/accountant/review-card";
 
 export default async function InvoiceDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const s = await requireCapability("invoices.view");
+  const s = await requireSession();
+  if (!can(s.role, "invoices.view") && s.role !== "accountant") redirect("/forbidden");
+  const redact = s.role === "accountant"; // accountants do not see customer contact details
   const { t } = await getT();
   const supabase = await createClient();
   const { data: inv } = await supabase.from("v_sales_invoices").select("*").eq("id", id).single();
@@ -95,8 +98,8 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
               <DL cols={2} items={[
                 { label: t("inv.invoice_date"), value: formatDate(inv.invoice_date) }, { label: t("inv.due_date"), value: formatDate(inv.due_date) },
                 { label: t("inv.business_unit"), value: inv.business_unit_name }, { label: t("common.currency"), value: inv.currency !== "MYR" ? `${inv.currency} @ ${Number(inv.exchange_rate)} (${formatMoney(inv.total_myr)})` : "MYR" },
-                { label: t("inv.billing_address"), value: inv.billing_address, wide: true },
-                { label: "Email", value: inv.customer_email }, { label: "Phone", value: inv.customer_phone },
+                ...(redact ? [] : [{ label: t("inv.billing_address"), value: inv.billing_address, wide: true },
+                { label: "Email", value: inv.customer_email }, { label: "Phone", value: inv.customer_phone }]),
                 { label: t("inv.payment_terms"), value: inv.payment_terms, wide: true },
                 { label: "Issued", value: formatDateTime(inv.issued_at) },
                 ...(inv.status === "cancelled" ? [{ label: t("status.cancelled"), value: `${formatDateTime(inv.cancelled_at)} · ${inv.cancel_reason}`, wide: true }] : []),
