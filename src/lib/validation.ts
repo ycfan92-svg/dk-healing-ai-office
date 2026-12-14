@@ -85,3 +85,66 @@ export function firstError(e: z.ZodError) {
   const i = e.issues[0];
   return i ? `${i.path.join(".") ? i.path.join(".") + ": " : ""}${i.message}` : "Invalid input";
 }
+
+const optUuid = z.string().uuid().optional().nullable().or(z.literal("").transform(() => null));
+
+export const IncomeInput = z.object({
+  income_date: isoDate,
+  business_unit_id: optUuid,
+  customer_name: optText(200),
+  description: z.string().trim().min(1, "Description is required").max(500),
+  currency: z.string().length(3),
+  amount: money.refine((v) => v > 0, "Amount must be greater than 0"),
+  exchange_rate: z.coerce.number().positive("Exchange rate is required"),
+  gateway_fee: money.default(0),
+  commission: money.default(0),
+  payment_method: optText(50),
+  payment_reference: optText(200),
+  order_reference: optText(200),
+  referral_code: optText(50),
+  deposit_account_id: optUuid,
+});
+
+export const AccountInput = z.object({
+  name: z.string().trim().min(1).max(100),
+  account_type: z.enum(["bank", "cash", "stripe", "ewallet", "founder_advance", "other"]),
+  currency: z.string().length(3),
+  bank_name: optText(100),
+  account_number_last4: z.string().trim().regex(/^\d{0,4}$/, "Last 4 digits only").optional().nullable().or(z.literal("").transform(() => null)),
+  opening_balance: z.coerce.number().default(0),
+  opening_date: isoDate,
+  notes: optText(500),
+});
+
+export const BankTxInput = z.object({
+  account_id: z.string().uuid("Choose an account"),
+  transaction_date: isoDate,
+  description: z.string().trim().min(1).max(300),
+  direction: z.enum(["in", "out"]),
+  amount: money.refine((v) => v > 0, "Amount must be greater than 0"),
+  reference: optText(200),
+});
+
+export const TransferInput = z.object({
+  from: z.string().uuid("Choose the source account"),
+  to: z.string().uuid("Choose the destination account"),
+  date: isoDate,
+  amount: money.refine((v) => v > 0, "Amount must be greater than 0"),
+  to_amount: z.coerce.number().positive().optional().or(z.literal("").transform(() => undefined)),
+  description: optText(300),
+  reference: optText(200),
+}).refine((v) => v.from !== v.to, { message: "Choose two different accounts", path: ["to"] });
+
+export const CustomerInput = z.object({
+  full_name: z.string().trim().min(1, "Name is required").max(200),
+  company_name: optText(200),
+  email: z.string().trim().email().optional().nullable().or(z.literal("").transform(() => null)),
+  phone: optText(50),
+  country: optText(60),
+  preferred_language: optText(20),
+  billing_address: optText(500),
+  tin: optText(50),
+  membership_status: optText(50),
+  referral_code: optText(50),
+  remarks: optText(2000),
+});

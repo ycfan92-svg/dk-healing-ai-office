@@ -96,7 +96,7 @@ export default async function SubmissionPage({ params }: { params: Promise<{ id:
           <Card>
             <CardHeader title={t("common.details")} />
             <CardBody>
-              <DL cols={2} items={[
+              <DL cols={1} items={[
                 { label: t("acc.period"), value: sub.period_start ? `${formatDate(sub.period_start)} – ${formatDate(sub.period_end)}` : t("acc.scope.selection") },
                 { label: t("acc.sent_at"), value: formatDateTime(sub.sent_at) },
                 { label: t("acc.recipients"), value: [...(profiles.data ?? []).map((p) => p.full_name), ...sub.recipient_emails].join(", ") || "—" },

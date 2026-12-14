@@ -65,7 +65,7 @@ export function Topbar({ name, email, role, unread }: { name: string; email: str
 
       <DM.Root>
         <DM.Trigger className="flex items-center gap-2 rounded-lg py-1 pl-1 pr-2 hover:bg-surface-2">
-          <span className="grid size-7 place-items-center rounded-full bg-surface-2 text-xs font-semibold">{(name || email).slice(0, 1).toUpperCase()}</span>
+          <span className="grid size-7 place-items-center rounded-full bg-surface-2 text-xs font-semibold">{((name || email).match(/[\p{L}\p{N}]/u)?.[0] ?? "?").toUpperCase()}</span>
           <span className="hidden text-left leading-tight md:block">
             <span className="block max-w-36 truncate text-xs font-medium">{name || email}</span>
             <span className="block text-[10px] text-muted">{t(`role.${role}`)}</span>

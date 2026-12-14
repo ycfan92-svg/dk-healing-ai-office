@@ -25,16 +25,24 @@ export function Label({ className, children, required, ...props }: React.LabelHT
   return (
     <label className={cn("mb-1.5 block text-xs font-medium text-muted", className)} {...props}>
       {children}
-      {required && <span className="ml-0.5 text-danger">*</span>}
+      {required && <span aria-hidden="true" className="ml-0.5 text-danger">*</span>}
     </label>
   );
 }
 
 export function Field({ label, required, hint, error, className, children }: { label: React.ReactNode; required?: boolean; hint?: React.ReactNode; error?: string; className?: string; children: React.ReactNode }) {
+  // associate the label with its control so screen readers (and tests) can find fields by label
+  const autoId = React.useId();
+  let control = children;
+  let id: string | undefined;
+  if (React.isValidElement<{ id?: string }>(children) && typeof children.type !== "symbol") {
+    id = children.props.id ?? autoId;
+    control = React.cloneElement(children, { id });
+  }
   return (
     <div className={className}>
-      <Label required={required}>{label}</Label>
-      {children}
+      <Label required={required} htmlFor={id}>{label}</Label>
+      {control}
       {hint && !error && <p className="mt-1 text-xs text-muted">{hint}</p>}
       {error && <p className="mt-1 text-xs text-danger">{error}</p>}
     </div>
