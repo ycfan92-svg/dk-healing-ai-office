@@ -1,78 +1,106 @@
-# 部署指南（Supabase Cloud + Vercel）
+# 部署指南（全免费方案）
 
-整个过程约 30–45 分钟，不需要写代码。建议选择新加坡区域（离马来西亚最近）。
+本系统可以 **完全免费** 运行：
 
-## 1. 建立 Supabase 项目
+| 用途 | 服务 | 免费额度（2026 年 12 月核对） |
+|---|---|---|
+| 数据库、登录、文件储存 | Supabase Free | 数据库 500 MB、文件 1 GB、最多 2 个项目 |
+| 网站主机 | Netlify Free | 每月 300 credits，允许商业用途 |
+| 每日备份 | GitHub Actions（私有仓库） | 每月 2,000 分钟，备份保存 90 天 |
+| AI 收据扫描 | 不需要 | 没有 Anthropic Key 时改为手动输入 |
+| 电子邮件 | 不需要 | 邀请链接、重设密码链接、会计下载链接都可以复制后用 WhatsApp 发送 |
 
-1. 前往 https://supabase.com 注册并点击 **New project**。
-2. Region 选择 **Southeast Asia (Singapore)**，设定一个强数据库密码并妥善保存。
-3. 建议使用 **Pro 方案**：可开启每日备份与 Point-in-Time Recovery（财务数据必备）。
+> **为什么不用 Vercel 免费版？** Vercel Hobby 条款规定只限“个人或非商业用途”，公司财务系统属于商业用途，所以改用允许商业用途的 Netlify。
 
-## 2. 套用数据库结构（迁移）
+## 免费方案的限制（请先了解）
 
-在电脑上（需安装 Node.js 20+）：
+1. **Supabase 7 天不活动会暂停。** 下面第 6 步的每日备份会自动连接数据库，所以不会暂停。即使暂停，也可以在 Supabase 后台按 Resume 恢复，资料不会丢失。
+2. **Supabase 免费版没有自动备份。** 所以必须完成第 6 步（GitHub 每日加密备份）。
+3. **文件空间 1 GB。** 系统会自动压缩手机照片（约 300–600 KB 一张），大约可存 1,500–3,000 张收据。空间不够时再考虑升级。
+4. **Netlify 每月 300 credits。** 5 人左右日常使用估计约用 150–250。达到 50%、75%、90% 时 Netlify 会寄邮件提醒；用完时网站暂停到下个月（资料在 Supabase，不会丢失）。每次更新网站会用 15 credits，所以不要频繁部署。
+5. **服务器位置在美国东部。** Netlify 免费版不能选择服务器地区（固定美国东部），所以 Supabase 也要选美国东部 Ohio，两者靠近速度才快。从马来西亚打开页面大约慢 0.2–0.5 秒，日常使用没有问题。
+6. **AI 收据扫描需要付费的 Anthropic API Key**（按使用量收费，没有免费版）。不设定时系统照常运作，收据照片照样上传保存，只是金额、日期要手动填写。
+
+## 1. 建立 Supabase 项目（免费）
+
+1. 前往 https://supabase.com ，用 GitHub 帐号登录，点击 **New project**。
+2. Plan 选 **Free**，Region 选 **East US (Ohio)**。
+3. 设定一个强数据库密码，抄写保存好（备份时需要）。
+
+## 2. 套用数据库结构
+
+在电脑上（需安装 Node.js 20 以上版本）打开终端机：
 
 ```bash
 git clone https://github.com/ycfan92-svg/dk-healing-ai-office.git
 cd dk-healing-ai-office
 npm install
 npx supabase login
-npx supabase link --project-ref <您的 project ref>   # 网址 https://supabase.com/dashboard/project/<ref>
-npx supabase db push                                 # 套用 supabase/migrations 全部 7 个迁移
+npx supabase link --project-ref <您的 project ref>   # 网址 https://supabase.com/dashboard/project/<ref> 中的那一段
+npx supabase db push                                 # 套用全部数据库迁移
 ```
 
-迁移会建立：所有资料表、RLS 权限、审计日志、审批/作废触发器、Storage buckets（receipts、documents、exports、company，全部为私有）。
+## 3. 设定 Supabase 登录安全
 
-## 3. 设定 Supabase Auth（重要的安全设定）
-
-Supabase Dashboard → **Authentication**：
+Supabase 后台 → **Authentication**：
 
 | 位置 | 设定 |
 |---|---|
-| Sign In / Providers → Email | **关闭 “Allow new users to sign up”**（只允许管理员邀请） |
-| Sign In / Providers → Email | 开启 Confirm email；最短密码 10 位，要求字母+数字 |
-| Multi-Factor | 开启 **TOTP**（用户可在“设置 → 安全”绑定 Authenticator） |
-| URL Configuration → Site URL | `https://office.dkhealing.com`（您的正式网址） |
-| URL Configuration → Redirect URLs | `https://office.dkhealing.com/**` |
-| Emails → SMTP Settings | 设定自定义 SMTP（可直接使用 Resend 的 SMTP），否则 Supabase 内置邮件每小时只能寄少量 |
-| Emails → Templates → Invite user | 链接改为 `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=invite` |
-| Emails → Templates → Reset password | 链接改为 `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery` |
+| Sign In / Providers → Email | **关闭 “Allow new users to sign up”**（只能由 Owner 邀请） |
+| Sign In / Providers → Email | 最短密码 10 位，要求字母 + 数字 |
+| Multi-Factor | 开启 **TOTP**（每人可在“设置 → 安全”绑定 Authenticator App） |
+| URL Configuration → Site URL | 您的网址，例如 `https://dk-healing-office.netlify.app` |
+| URL Configuration → Redirect URLs | `https://dk-healing-office.netlify.app/**` |
 
-## 4. 部署到 Vercel
+不需要设定 SMTP。Supabase 免费版内置邮件有严格的发送限制，所以系统设计为由 Owner 在“用户管理”生成 **邀请链接** 和 **重设密码链接**，复制后私下发给员工。
 
-1. 前往 https://vercel.com ，用 GitHub 登录，**Add New → Project**，选择 `dk-healing-ai-office`。
-2. Framework 会自动识别为 Next.js，Region 选择 **Singapore (sin1)**。
-3. 在 Environment Variables 填入（详见 [ENVIRONMENT.md](ENVIRONMENT.md)）：
-   `NEXT_PUBLIC_SUPABASE_URL`、`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`、`SUPABASE_SECRET_KEY`、`NEXT_PUBLIC_APP_URL`、`ANTHROPIC_API_KEY`、`RESEND_API_KEY`、`EMAIL_FROM`。
-4. 点击 **Deploy**。完成后在 Settings → Domains 绑定 `office.dkhealing.com`（依提示在域名商加 CNAME 记录）。
+## 4. 部署到 Netlify（免费）
 
-> 收据上传是浏览器直接传到 Supabase Storage（签名网址），不受 Vercel 4.5 MB 请求限制。会计 ZIP 包生成在服务器端执行，Vercel Pro 方案的函数时限较充足，月度资料量大时建议使用 Pro。
+1. 前往 https://www.netlify.com ，用 GitHub 帐号登录（选择 Free plan）。
+2. **Add new project → Import an existing project → GitHub**，选择 `dk-healing-ai-office`，Branch 选 `main`。
+3. Netlify 会自动识别 Next.js（项目里的 `netlify.toml` 已设定好）。
+4. 在 **Environment variables** 加入（值在 Supabase → Project Settings → API Keys 取得）：
+
+   | 名称 | 值 |
+   |---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL` | `https://<ref>.supabase.co` |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key |
+   | `SUPABASE_SECRET_KEY` | Secret key（只放这里，不要给任何人） |
+   | `NEXT_PUBLIC_APP_URL` | 您的 Netlify 网址 |
+
+   `ANTHROPIC_API_KEY`、`RESEND_API_KEY` 可以不填。
+5. 点击 **Deploy**。完成后在 **Site configuration → Change site name** 改成好记的名字，例如 `dk-healing-office` → `https://dk-healing-office.netlify.app`。改名后记得同步更新 `NEXT_PUBLIC_APP_URL` 和第 3 步的网址，然后重新部署一次。
+
+自订域名（例如 office.dkhealing.com）不是必要的；如果公司已有域名，可以在 Netlify → Domain management 免费绑定。
 
 ## 5. 建立第一个 Owner 帐号
 
-在电脑的项目文件夹中建立 `.env.local`（只填 Supabase 三个值 + APP_URL），然后：
+在项目文件夹建立 `.env.local`，填入第 4 步的四个值，然后执行：
 
 ```bash
-node --env-file=.env.local scripts/create-owner.mjs daniell@example.com "Daniell"
+node --env-file=.env.local scripts/create-owner.mjs 您的邮箱 "您的名字"
 ```
 
-画面会显示一次性密码。登录后立即到 **设置 → 个人资料** 修改密码，并在 **设置 → 安全** 绑定 MFA。之后的员工、会计师都从 **用户管理 → 邀请用户** 加入。
+画面会显示一次性密码。登录后立刻到 **设置 → 个人资料** 修改密码，并到 **设置 → 安全** 绑定 MFA。之后员工和会计师都从 **用户管理 → 邀请用户** 加入。
 
-## 6. 上线前检查
+## 6. 开启免费每日备份（必做）
 
-- [ ] 设置 → 公司：填写公司名称、SSM 号码、地址、上传 Logo
-- [ ] 设置 → 类别 / 业务单位 / 汇率：确认默认值符合公司需要
+详见 [BACKUP.md](BACKUP.md)。简单来说：在 GitHub 仓库加入两个 Secret（数据库连接字串和备份密码），之后每天凌晨 2:30 自动备份，加密后保存 90 天，同时让 Supabase 保持活跃不被暂停。
+
+另外建议每月把 **会计门户 → 月度会计包** 的 ZIP 下载保存到自己电脑或 Google Drive，这份 ZIP 包含当月所有收据和单据，就是收据照片的备份。
+
+## 7. 上线前检查
+
+- [ ] 设置 → 公司：公司名称、SSM 号码、地址、Logo
+- [ ] 设置 → 类别 / 业务单位 / 汇率：确认符合公司需要
 - [ ] 银行与现金：建立实际银行账户与期初余额
-- [ ] 用公司真实的一张收据测试 AI 扫描
-- [ ] 邀请会计师帐号，测试“发送给会计师”到自己的信箱
-- [ ] 确认 Supabase 备份已开启
+- [ ] 邀请一位会计师，测试“发送给会计师”并用安全链接下载
+- [ ] GitHub → Actions → Daily backup 手动运行一次，确认成功（绿色勾）
 
-## 7. 更新版本
+## 8. 日后更新
 
-代码合并到 `main` 后 Vercel 会自动部署。若有新的数据库迁移，在电脑执行 `npx supabase db push`（先于或同时于部署）。
+代码合并到 `main` 后 Netlify 自动部署（每次 15 credits）。若更新包含新的数据库迁移，在电脑执行 `npx supabase db push`。
 
-## 8. 备份与资料保留
+## 9. 以后要升级时
 
-- Supabase Pro 每日自动备份，PITR 可恢复到任意时间点。
-- 财务记录在系统内不可删除（只能作废/冲销），审计日志永久保留，符合马来西亚 7 年记录保存要求。
-- 建议每月把“月度会计包”ZIP 另存一份到公司云端硬盘。
+使用量增加后，可以只升级其中一项：Supabase Pro（自动每日备份、8 GB 数据库、100 GB 文件，不会暂停）或 Netlify Personal/Pro（更多 credits，可选新加坡服务器）。代码不需要修改。

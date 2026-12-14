@@ -2,7 +2,7 @@
 
 Internal finance & office system for DK Healing (Malaysia). Phase 1 covers:
 
-- Login, roles & permissions (Owner, Director, Finance, Admin, Manager, Employee, Customer Service, Accountant), optional TOTP MFA
+- Login, roles & permissions (Owner, Finance Admin, Accountant, Employee, Customer Service, plus a Director flag), optional TOTP MFA
 - Dashboard (live data only, no hard-coded figures)
 - Expenses with approval workflow, AI Receipt Scanner (Claude vision OCR, uncertain fields flagged for human confirmation)
 - Claims (employee & founder reimbursements, approve → pay → close; an expense is counted once even after reimbursement)
@@ -42,7 +42,8 @@ Optional demo data (local only, every record labelled `[DEMO]`): `npm run seed:d
 
 ## Documentation
 
-- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) – 部署指南 (Supabase Cloud + Vercel)
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) – 部署指南（免费方案：Supabase Free + Netlify Free）
+- [docs/BACKUP.md](docs/BACKUP.md) – 免费每日备份与还原
 - [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) – 环境变量说明
 - [docs/TEST_PLAN.md](docs/TEST_PLAN.md) – 功能测试方案
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) – architecture, data model, accounting rules, security

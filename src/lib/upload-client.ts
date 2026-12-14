@@ -1,5 +1,6 @@
 "use client";
 import { createClient } from "@/lib/supabase/client";
+import { compressPhoto } from "@/lib/image-enhance";
 
 export type UploadOptions = {
   kind: "receipt" | "invoice" | "payment_proof" | "supporting" | "bank_statement" | "claim_form" | "einvoice" | "other";
@@ -23,7 +24,8 @@ async function putFile(file: File): Promise<string> {
 }
 
 /** Uploads the original (and optional enhanced copy) directly to private storage, then registers it. */
-export async function uploadAttachment(file: File, opts: UploadOptions) {
+export async function uploadAttachment(input: File, opts: UploadOptions) {
+  const file = await compressPhoto(input);
   const path = await putFile(file);
   const processedPath = opts.processed ? await putFile(opts.processed) : null;
   const res = await fetch("/api/files/register", {

@@ -96,3 +96,31 @@ function stretchContrast(img: ImageData) {
   }
   return img;
 }
+
+/**
+ * Storage saver for free-tier hosting: re-encodes large phone photos (JPEG/PNG/WebP over
+ * `minBytes`) to a JPEG of at most `maxSide` px. Text on receipts stays fully legible.
+ * Returns the original file unchanged for PDFs, HEIC, small images, or if the result isn't smaller.
+ * Disable with NEXT_PUBLIC_COMPRESS_PHOTOS=false.
+ */
+export async function compressPhoto(file: File, maxSide = 2400, minBytes = 1_500_000): Promise<File> {
+  if (process.env.NEXT_PUBLIC_COMPRESS_PHOTOS === "false") return file;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size <= minBytes) return file;
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob: Blob | null = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.85));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg", lastModified: file.lastModified });
+  } catch {
+    return file;
+  }
+}

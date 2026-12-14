@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
     "/api/exports/**": ["./assets/fonts/**"],
     "/api/accountant/**": ["./assets/fonts/**"],
     "/api/public/**": ["./assets/fonts/**"],
+    "/accountant/**": ["./assets/fonts/**"],
   },
   experimental: {
     serverActions: { bodySizeLimit: "4mb" },

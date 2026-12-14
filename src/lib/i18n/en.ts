@@ -384,6 +384,8 @@ export const en = {
   "users.link_share": "Email is not configured — share this one-time link with the person:",
   "users.require_mfa": "Require 2FA",
   "users.required": "Required",
+  "users.reset_link": "Password reset link",
+  "users.reset_link_desc": "Creates a one-time link for this user to set a new password. Share it privately (e.g. WhatsApp). No email service needed.",
   "users.reset_mfa": "Reset 2FA",
   "users.reset_mfa_desc": "Removes the user's authenticator so they can set it up again.",
   "users.deactivate_desc": "The user can no longer sign in. Their records and history are kept.",

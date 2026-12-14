@@ -8,7 +8,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useT } from "@/lib/i18n/client";
 import { ROLES } from "@/lib/permissions";
-import { inviteUser, resetMfa, setUserActive, updateUser } from "./actions";
+import { inviteUser, passwordResetLink, resetMfa, setUserActive, updateUser } from "./actions";
 
 export function InviteUser() {
   const { t } = useT();
@@ -26,20 +26,31 @@ export function InviteUser() {
         action={async (v) => { const r = await inviteUser(v); if (r.ok && r.data) setLink(r.data); return r; }}>
         {t("users.invite")}
       </ActionButton>
-      <Dialog open={!!link} onOpenChange={(o) => !o && setLink(null)}>
-        <DialogContent title={t("users.invited")} description={link?.emailed ? t("users.link_emailed") : t("users.link_share")}>
-          <div className="flex gap-2"><Input readOnly value={link?.link ?? ""} className="font-mono text-xs" /><Button size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(link!.link); toast.success(t("common.copied")); }}><Copy /></Button></div>
-        </DialogContent>
-      </Dialog>
+      <LinkDialog title={t("users.invited")} link={link} onClose={() => setLink(null)} />
     </>
+  );
+}
+
+function LinkDialog({ title, link, onClose }: { title: string; link: { link: string; emailed: boolean } | null; onClose: () => void }) {
+  const { t } = useT();
+  return (
+    <Dialog open={!!link} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent title={title} description={link?.emailed ? t("users.link_emailed") : t("users.link_share")}>
+        <div className="flex gap-2"><Input readOnly value={link?.link ?? ""} className="font-mono text-xs" /><Button size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(link!.link); toast.success(t("common.copied")); }}><Copy /></Button></div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
 export function UserRowActions({ u, self }: { u: { id: string; role: string; department: string | null; is_director: boolean; require_mfa: boolean; is_active: boolean }; self: boolean }) {
   const { t } = useT();
   const yn = [{ value: "no", label: t("common.no") }, { value: "yes", label: t("common.yes") }];
+  const [link, setLink] = useState<{ link: string; emailed: boolean } | null>(null);
   return (
     <div className="flex justify-end gap-1">
+      <ActionButton size="sm" variant="ghost" confirm={{ title: t("users.reset_link"), description: t("users.reset_link_desc") }}
+        action={async () => { const r = await passwordResetLink(u.id); if (r.ok && r.data) setLink(r.data); return r; }}>{t("users.reset_link")}</ActionButton>
+      <LinkDialog title={t("users.reset_link")} link={link} onClose={() => setLink(null)} />
       <ActionButton size="sm" variant="ghost" confirm={{ title: t("common.edit") }}
         extra={[
           { name: "role", label: t("users.role"), type: "select", required: true, defaultValue: u.role, options: ROLES.map((r) => ({ value: r, label: t(`role.${r}`) })) },

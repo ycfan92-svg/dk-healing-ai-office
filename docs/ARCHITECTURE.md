@@ -33,7 +33,7 @@ inviting users, generating the accountant package, secure-link downloads, and pu
 
 ## Roles
 
-owner, director, finance, admin, manager, employee, customer_service, accountant.
+owner, finance_admin, accountant, employee, customer_service, plus an `is_director` flag (director's personal spending is tracked as founder advances).
 Employees see only their own expenses/claims. Customer Service cannot see profit, cost, bank or founder data.
 Accountants see only records included in a package that was **sent** to them, with customer contact details redacted.
 Only the owner can read the audit log. Role changes are made by owner/admin via the Users page (app_metadata), never by the user.

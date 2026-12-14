@@ -106,3 +106,19 @@ export async function resetMfa(id: string): Promise<ActionResult> {
     return undefined;
   });
 }
+
+/** Owner-only. Returns a one-time password-reset link to share with the user (no email service needed). */
+export async function passwordResetLink(id: string): Promise<ActionResult<{ link: string; emailed: boolean }>> {
+  return run(async () => {
+    await assertCapability("users.manage");
+    const admin = createAdminClient();
+    const { data: u, error: ue } = await admin.auth.admin.getUserById(id);
+    if (ue || !u.user?.email) throw new Error(ue?.message ?? "User not found");
+    const { data, error } = await admin.auth.admin.generateLink({ type: "recovery", email: u.user.email });
+    if (error) throw new Error(error.message);
+    const link = `${env.appUrl}/auth/callback?token_hash=${encodeURIComponent(data.properties.hashed_token)}&type=recovery`;
+    const supabase = await createClient();
+    await supabase.rpc("log_action", { p_action: "user.password_reset_link", p_entity_type: "user", p_entity_id: id, p_summary: `Password reset link created for ${u.user.email}` });
+    return { link, emailed: false };
+  });
+}

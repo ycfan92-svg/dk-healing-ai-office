@@ -370,6 +370,8 @@ export const zh: Partial<Record<DictKey, string>> = {
   "users.link_share": "服务器未配置邮件——请把这个一次性链接发给对方：",
   "users.require_mfa": "强制双重验证",
   "users.required": "必须",
+  "users.reset_link": "重设密码链接",
+  "users.reset_link_desc": "生成一次性链接，让该用户设定新密码。请私下发给对方（例如 WhatsApp），不需要邮件服务。",
   "users.reset_mfa": "重置双重验证",
   "users.reset_mfa_desc": "移除该用户的验证器，让他重新设置。",
   "users.deactivate_desc": "该用户将无法登录，其记录及历史会保留。",

@@ -1,0 +1,8 @@
+# Netlify (free plan) build settings. Netlify detects Next.js automatically and
+# uses its OpenNext adapter; nothing else needs configuring here.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
