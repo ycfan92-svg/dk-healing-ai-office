@@ -2,6 +2,9 @@ import type { DictKey } from "./en";
 
 export const zh: Partial<Record<DictKey, string>> = {
   "app.name": "DK Healing AI Office", "app.tagline": "财务、报销与会计的数字化办公室",
+  "nav.hq": "AI 总部", "nav.hq_command": "CEO 指挥中心", "nav.hq_divisions": "品牌板块", "nav.hq_agents": "AI 员工",
+  "nav.hq_tasks": "任务中心", "nav.hq_approvals": "审批中心", "nav.hq_automations": "自动化中心", "nav.hq_knowledge": "企业知识库",
+  "nav.hq_ai_usage": "AI 成本", "nav.hq_office": "虚拟办公室",
   "nav.workspace": "工作区", "nav.finance": "财务", "nav.business": "业务", "nav.accounting": "会计", "nav.administration": "管理",
   "nav.overview": "总览", "nav.assistant": "AI 助理", "nav.notifications": "通知", "nav.tasks": "任务",
   "nav.revenue": "收入", "nav.expenses": "支出", "nav.scanner": "收据扫描", "nav.claims": "报销管理",

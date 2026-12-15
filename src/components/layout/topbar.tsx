@@ -12,7 +12,7 @@ import type { Role } from "@/lib/permissions";
 import { SidebarNav } from "./sidebar";
 import { Logo } from "./logo";
 
-export function Topbar({ name, email, role, unread }: { name: string; email: string; role: Role; unread: number }) {
+export function Topbar({ name, email, role, unread, hq = false }: { name: string; email: string; role: Role; unread: number; hq?: boolean }) {
   const { t, locale } = useT();
   const { theme, setTheme } = useTheme();
   const router = useRouter();
@@ -32,7 +32,7 @@ export function Topbar({ name, email, role, unread }: { name: string; email: str
               <Logo />
               <D.Close className="rounded-md p-1 text-muted" aria-label="Close"><X className="size-5" /></D.Close>
             </div>
-            <SidebarNav role={role} onNavigate={() => setOpen(false)} />
+            <SidebarNav role={role} hq={hq} onNavigate={() => setOpen(false)} />
           </D.Content>
         </D.Portal>
       </D.Root>

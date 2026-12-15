@@ -8,7 +8,7 @@ import { Field, Input, Textarea } from "@/components/ui/input";
 import type { ActionResult } from "@/lib/action";
 import { useT } from "@/lib/i18n/client";
 
-type Extra = { name: string; label: string; type?: "text" | "date" | "number" | "select"; required?: boolean; options?: { value: string; label: string }[]; defaultValue?: string };
+type Extra = { name: string; label: string; type?: "text" | "date" | "number" | "select" | "textarea" | "time"; required?: boolean; options?: { value: string; label: string }[]; defaultValue?: string; hint?: string };
 
 /**
  * Button that runs a server action, optionally after a confirmation dialog that
@@ -50,8 +50,10 @@ export function ActionButton({
           <DialogContent title={confirm?.title ?? String(children)} description={confirm?.description}>
             <form onSubmit={(e) => { e.preventDefault(); exec(); }} className="space-y-3">
               {extra.map((x) => (
-                <Field key={x.name} label={x.label} required={x.required}>
-                  {x.type === "select" ? (
+                <Field key={x.name} label={x.label} required={x.required} hint={x.hint}>
+                  {x.type === "textarea" ? (
+                    <Textarea required={x.required} value={values[x.name]} onChange={(e) => setValues((v) => ({ ...v, [x.name]: e.target.value }))} />
+                  ) : x.type === "select" ? (
                     <select className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm" value={values[x.name]} required={x.required}
                       onChange={(e) => setValues((v) => ({ ...v, [x.name]: e.target.value }))}>
                       <option value="">—</option>

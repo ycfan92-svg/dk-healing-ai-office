@@ -95,6 +95,15 @@ Supabase 后台 → **Authentication**：
 
 代码合并到 `main` 后 Netlify 自动部署（每次 15 credits）。若更新包含新的数据库迁移，只需在 SQL Editor 运行新增的那个迁移文件（`supabase/migrations/` 中最新的文件），或在电脑执行 `npx supabase db push`。
 
+### AI 总部 Phase 1 升级（只需一次）
+
+1. 把 PR 合并到 `main`（Netlify 自动部署；未升级数据库前，网站照常运作，只是不显示 AI 总部）。
+2. Supabase → SQL Editor → New query → 贴上 `supabase/deploy/upgrade_hq_phase1.sql` 全部内容 → Run。
+3. Supabase → Database → Extensions 确认 `pg_cron` 已开启（升级 SQL 会自动开启）；Integrations → Cron 会看到 `dk-hq-automations`（每 15 分钟）。
+4. 登录网站 → AI 总部 → 品牌板块：把收入类别对应到品牌，并设定每月销售目标。
+
+全部自动化都是 SQL 规则（Tier 0），不会产生任何 AI 费用。AI 模型、WhatsApp 等显示 Not Connected，直到你决定接入。
+
 ## 9. 以后要升级时
 
 使用量增加后，可以只升级其中一项：Supabase Pro（自动每日备份、8 GB 数据库、100 GB 文件，不会暂停）或 Netlify Personal/Pro（更多 credits，可选新加坡服务器）。代码不需要修改。

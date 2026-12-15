@@ -25,19 +25,21 @@ export type Capability =
   | "reports.export"
   | "users.manage"
   | "audit.view"
-  | "settings.manage";
+  | "settings.manage"
+  | "hq.view"      // AI Headquarters (management area)
+  | "hq.manage";   // Founder-only HQ decisions: AI employees, automations, AI budget, approvals
 
 const MATRIX: Record<Role, Capability[]> = {
   owner: [
     "dashboard.view", "expenses.view_all", "expenses.create", "expenses.approve", "claims.create", "claims.approve", "claims.pay",
     "invoices.view", "invoices.manage", "supplier_invoices.manage", "revenue.manage", "bank.manage", "customers.view",
     "customers.manage", "accountant.portal", "accountant.send", "accountant.review", "reports.export", "users.manage",
-    "audit.view", "settings.manage",
+    "audit.view", "settings.manage", "hq.view", "hq.manage",
   ],
   finance_admin: [
     "dashboard.view", "expenses.view_all", "expenses.create", "expenses.approve", "claims.create", "claims.approve", "claims.pay",
     "invoices.view", "invoices.manage", "supplier_invoices.manage", "revenue.manage", "bank.manage", "customers.view",
-    "customers.manage", "accountant.portal", "accountant.send", "accountant.review", "reports.export", "settings.manage",
+    "customers.manage", "accountant.portal", "accountant.send", "accountant.review", "reports.export", "settings.manage", "hq.view",
   ],
   accountant: ["dashboard.view", "accountant.portal", "accountant.review", "reports.export"],
   employee: ["expenses.create", "claims.create"],
