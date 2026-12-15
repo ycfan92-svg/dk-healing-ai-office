@@ -2,8 +2,11 @@
 # Also keeps a Supabase Free project active so it is not paused for inactivity.
 #
 # Repository secrets needed (Settings → Secrets and variables → Actions):
-#   SUPABASE_DB_URL  – Session pooler connection string (IPv4), from Supabase → Connect
-#   BACKUP_PASSWORD  – a long password used to encrypt the backup. Keep a copy offline!
+#   SUPABASE_DB_URL      – Session pooler connection string (IPv4), from Supabase → Connect.
+#                          Paste it exactly as copied, still containing [YOUR-PASSWORD].
+#   SUPABASE_DB_PASSWORD – the database password (inserted and URL-encoded automatically).
+#                          Optional if the password is already written into SUPABASE_DB_URL.
+#   BACKUP_PASSWORD      – a long password used to encrypt the backup. Keep a copy offline!
 #
 # Backups are kept as workflow artifacts for 90 days (Actions → Daily backup → a run → Artifacts).
 # Restore steps: docs/BACKUP.md
@@ -22,13 +25,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      DB_URL_RAW: ${{ secrets.SUPABASE_DB_URL }}
+      DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
     steps:
-      - name: Check secrets
+      - name: Check secrets and build connection string
         run: |
-          if [ -z "$DB_URL" ] || [ -z "$BACKUP_PASSWORD" ]; then
+          if [ -z "$DB_URL_RAW" ] || [ -z "$BACKUP_PASSWORD" ]; then
             echo "::error::Set SUPABASE_DB_URL and BACKUP_PASSWORD repository secrets"; exit 1; fi
+          URL=$(printf '%s' "$DB_URL_RAW" | tr -d '[:space:]')
+          if printf '%s' "$URL" | grep -q 'YOUR-PASSWORD'; then
+            if [ -z "$DB_PASSWORD" ]; then
+              echo "::error::SUPABASE_DB_URL still contains [YOUR-PASSWORD]. Add the SUPABASE_DB_PASSWORD secret."; exit 1; fi
+            ENC=$(DB_PASSWORD="$DB_PASSWORD" python3 -c 'import os,urllib.parse;print(urllib.parse.quote(os.environ["DB_PASSWORD"],safe=""))')
+            URL=$(printf '%s' "$URL" | sed -e "s|\\[YOUR-PASSWORD\\]|$ENC|" -e "s|YOUR-PASSWORD|$ENC|")
+          fi
+          case "$URL" in postgres://*|postgresql://*) ;; *) echo "::error::SUPABASE_DB_URL must start with postgresql://"; exit 1;; esac
+          printf '%s' "$URL" | grep -q 'pooler.supabase.com' || echo "::warning::Use the Session pooler string; the direct connection does not work from GitHub (IPv6 only)."
+          echo "::add-mask::$URL"
+          echo "DB_URL=$URL" >> "$GITHUB_ENV"
       - uses: supabase/setup-cli@v1
         with:
           version: 3.6.0
