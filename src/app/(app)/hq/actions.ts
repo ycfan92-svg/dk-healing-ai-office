@@ -347,7 +347,7 @@ export async function setAiKillSwitch(enabled: boolean): Promise<ActionResult> {
 export async function setFeatureFlag(key: string, enabled: boolean): Promise<ActionResult> {
   return run(async () => {
     const s = await assertCapability("hq.manage");
-    if (!["hq", "hq.scheduler"].includes(key)) throw new Error("这个功能尚未完成，不能开启 / This feature is not available yet");
+    if (!["hq", "hq.scheduler", "hq.virtual_office"].includes(key)) throw new Error("这个功能尚未完成，不能开启 / This feature is not available yet");
     const supabase = await createClient();
     check(await supabase.from("feature_flags").update({ enabled, updated_by: s.userId, updated_at: new Date().toISOString() }).eq("key", key));
     revalidatePath("/", "layout");
