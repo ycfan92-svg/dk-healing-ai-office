@@ -1,10 +1,11 @@
 import {
   LayoutDashboard, Sparkles, Bell, ListChecks, TrendingUp, Receipt, ScanLine, HandCoins, FileText, FileInput, Landmark, UserRound,
+  Building2, Store, Bot, KanbanSquare, ShieldCheck, Workflow, BookOpen, Coins, Gamepad2,
   Users, ShoppingBag, Package, BadgeCheck, Share2, Briefcase, BarChart3, CalendarCheck, Download, FolderLock, UserCog, ScrollText, Plug, Settings,
 } from "lucide-react";
 import type { Capability } from "@/lib/permissions";
 
-export type NavItem = { href: string; key: string; icon: typeof LayoutDashboard; cap?: Capability; phase?: 2 | 3; any?: boolean };
+export type NavItem = { href: string; key: string; icon: typeof LayoutDashboard; cap?: Capability; phase?: 2 | 3; any?: boolean; flag?: "hq"; exact?: boolean };
 export type NavGroup = { key: string; items: NavItem[] };
 
 export const NAV: NavGroup[] = [
@@ -13,6 +14,17 @@ export const NAV: NavGroup[] = [
     { href: "/assistant", key: "nav.assistant", icon: Sparkles, cap: "dashboard.view", phase: 2 },
     { href: "/notifications", key: "nav.notifications", icon: Bell, any: true },
     { href: "/tasks", key: "nav.tasks", icon: ListChecks, any: true },
+  ]},
+  { key: "nav.hq", items: [
+    { href: "/hq", key: "nav.hq_command", icon: Building2, cap: "hq.view", flag: "hq", exact: true },
+    { href: "/hq/divisions", key: "nav.hq_divisions", icon: Store, cap: "hq.view", flag: "hq" },
+    { href: "/hq/agents", key: "nav.hq_agents", icon: Bot, cap: "hq.view", flag: "hq" },
+    { href: "/hq/tasks", key: "nav.hq_tasks", icon: KanbanSquare, cap: "hq.view", flag: "hq" },
+    { href: "/hq/approvals", key: "nav.hq_approvals", icon: ShieldCheck, cap: "hq.view", flag: "hq" },
+    { href: "/hq/automations", key: "nav.hq_automations", icon: Workflow, cap: "hq.view", flag: "hq" },
+    { href: "/hq/knowledge", key: "nav.hq_knowledge", icon: BookOpen, cap: "hq.view", flag: "hq" },
+    { href: "/hq/ai-usage", key: "nav.hq_ai_usage", icon: Coins, cap: "hq.view", flag: "hq" },
+    { href: "/hq/office", key: "nav.hq_office", icon: Gamepad2, cap: "hq.view", flag: "hq", phase: 2 },
   ]},
   { key: "nav.finance", items: [
     { href: "/revenue", key: "nav.revenue", icon: TrendingUp, cap: "revenue.manage" },

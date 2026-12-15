@@ -101,6 +101,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"ai_agent_memory": {
+                  Row: {
+                    "agent_id": string,"content": string,"created_at": string,"created_by": string | null,"expires_at": string | null,"id": string,"kind": string,"source": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agent_id": string,"content": string,"created_at"?: string,"created_by"?: string | null,"expires_at"?: string | null,"id"?: string,"kind": string,"source"?: string | null
+                  }
+                  Update: {
+                    "agent_id"?: string,"content"?: string,"created_at"?: string,"created_by"?: string | null,"expires_at"?: string | null,"id"?: string,"kind"?: string,"source"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_agent_memory_agent_id_fkey"
+      columns: ["agent_id"]
+isOneToOne: false
+      referencedRelation: "ai_agents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_agent_memory_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ai_agents": {
+                  Row: {
+                    "activation": string,"avatar": string,"avatar_color": string,"created_at": string,"department_id": string,"division_ids": (string)[],"employee_code": string,"escalation_rules": string | null,"guardrails": string | null,"id": string,"is_npc": boolean,"job_description": string | null,"job_title": string,"job_title_zh": string | null,"kpis": (string)[],"monthly_ai_budget_usd": number,"name": string,"permission_level": number,"personality": string | null,"reports_to": string | null,"skills": (string)[],"sort_order": number,"tools": (string)[],"updated_at": string,"work_shift": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activation"?: string,"avatar"?: string,"avatar_color"?: string,"created_at"?: string,"department_id": string,"division_ids"?: (string)[],"employee_code": string,"escalation_rules"?: string | null,"guardrails"?: string | null,"id"?: string,"is_npc"?: boolean,"job_description"?: string | null,"job_title": string,"job_title_zh"?: string | null,"kpis"?: (string)[],"monthly_ai_budget_usd"?: number,"name": string,"permission_level"?: number,"personality"?: string | null,"reports_to"?: string | null,"skills"?: (string)[],"sort_order"?: number,"tools"?: (string)[],"updated_at"?: string,"work_shift"?: string
+                  }
+                  Update: {
+                    "activation"?: string,"avatar"?: string,"avatar_color"?: string,"created_at"?: string,"department_id"?: string,"division_ids"?: (string)[],"employee_code"?: string,"escalation_rules"?: string | null,"guardrails"?: string | null,"id"?: string,"is_npc"?: boolean,"job_description"?: string | null,"job_title"?: string,"job_title_zh"?: string | null,"kpis"?: (string)[],"monthly_ai_budget_usd"?: number,"name"?: string,"permission_level"?: number,"personality"?: string | null,"reports_to"?: string | null,"skills"?: (string)[],"sort_order"?: number,"tools"?: (string)[],"updated_at"?: string,"work_shift"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_agents_department_id_fkey"
+      columns: ["department_id"]
+isOneToOne: false
+      referencedRelation: "hq_departments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_agents_reports_to_fkey"
+      columns: ["reports_to"]
+isOneToOne: false
+      referencedRelation: "ai_agents"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"attachments": {
                   Row: {
                     "bucket": string,"created_at": string,"entity_id": string | null,"entity_type": string | null,"file_name": string,"id": string,"is_current": boolean,"kind": string,"mime_type": string,"processed_path": string | null,"replaces_id": string | null,"sha256": string | null,"size_bytes": number,"storage_path": string,"uploaded_by": string | null,"version": number
@@ -173,19 +225,51 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"business_units": {
+                },"business_divisions": {
                   Row: {
-                    "account_code": string | null,"id": string,"is_active": boolean,"name": string,"name_zh": string | null,"sort_order": number
+                    "code": string,"color": string,"created_at": string,"created_by": string | null,"guardrails_zh": string | null,"id": string,"manager_agent_id": string | null,"monthly_ai_budget_usd": number,"monthly_target_myr": number,"name": string,"name_zh": string | null,"revenue_streams": (string)[],"sort_order": number,"status": string,"tagline": string | null,"tagline_zh": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_code"?: string | null,"id"?: string,"is_active"?: boolean,"name": string,"name_zh"?: string | null,"sort_order"?: number
+                    "code": string,"color"?: string,"created_at"?: string,"created_by"?: string | null,"guardrails_zh"?: string | null,"id"?: string,"manager_agent_id"?: string | null,"monthly_ai_budget_usd"?: number,"monthly_target_myr"?: number,"name": string,"name_zh"?: string | null,"revenue_streams"?: (string)[],"sort_order"?: number,"status"?: string,"tagline"?: string | null,"tagline_zh"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "account_code"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"name_zh"?: string | null,"sort_order"?: number
+                    "code"?: string,"color"?: string,"created_at"?: string,"created_by"?: string | null,"guardrails_zh"?: string | null,"id"?: string,"manager_agent_id"?: string | null,"monthly_ai_budget_usd"?: number,"monthly_target_myr"?: number,"name"?: string,"name_zh"?: string | null,"revenue_streams"?: (string)[],"sort_order"?: number,"status"?: string,"tagline"?: string | null,"tagline_zh"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "business_divisions_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "business_divisions_manager_fk"
+      columns: ["manager_agent_id"]
+isOneToOne: false
+      referencedRelation: "ai_agents"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"business_units": {
+                  Row: {
+                    "account_code": string | null,"division_id": string | null,"id": string,"is_active": boolean,"name": string,"name_zh": string | null,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_code"?: string | null,"division_id"?: string | null,"id"?: string,"is_active"?: boolean,"name": string,"name_zh"?: string | null,"sort_order"?: number
+                  }
+                  Update: {
+                    "account_code"?: string | null,"division_id"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"name_zh"?: string | null,"sort_order"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "business_units_division_id_fkey"
+      columns: ["division_id"]
+isOneToOne: false
+      referencedRelation: "business_divisions"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"chart_of_accounts": {
                   Row: {
@@ -407,14 +491,14 @@ isOneToOne: false
                   ]
                 },"expenses": {
                   Row: {
-                    "accountant_remarks": string | null,"accounting_code": string | null,"accounting_status": Database["public"]['Enums']["accounting_status"],"ai_extracted": boolean,"amount_myr": number,"approved_at": string | null,"approved_by": string | null,"booked_at": string | null,"booked_by": string | null,"category_id": string | null,"claim_id": string | null,"corrects_expense_id": string | null,"created_at": string,"created_by": string,"currency": string,"description": string | null,"exchange_rate": number,"funding_source": string,"id": string,"invoice_number": string | null,"original_amount": number,"paid_by": string | null,"paid_by_name": string | null,"payment_account_id": string | null,"payment_method": Database["public"]['Enums']["payment_method"] | null,"receipt_missing": boolean,"receipt_number": string | null,"ref_no": string | null,"rejection_reason": string | null,"related_project": string | null,"sent_to_accountant_at": string | null,"status": Database["public"]['Enums']["expense_status"],"supplier_invoice_id": string | null,"tax_amount": number,"tax_amount_myr": number,"tax_code": string | null,"transaction_date": string,"updated_at": string,"vendor_name": string,"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
+                    "accountant_remarks": string | null,"accounting_code": string | null,"accounting_status": Database["public"]['Enums']["accounting_status"],"ai_extracted": boolean,"amount_myr": number,"approved_at": string | null,"approved_by": string | null,"booked_at": string | null,"booked_by": string | null,"category_id": string | null,"claim_id": string | null,"corrects_expense_id": string | null,"created_at": string,"created_by": string,"currency": string,"description": string | null,"division_id": string | null,"exchange_rate": number,"funding_source": string,"id": string,"invoice_number": string | null,"original_amount": number,"paid_by": string | null,"paid_by_name": string | null,"payment_account_id": string | null,"payment_method": Database["public"]['Enums']["payment_method"] | null,"receipt_missing": boolean,"receipt_number": string | null,"ref_no": string | null,"rejection_reason": string | null,"related_project": string | null,"sent_to_accountant_at": string | null,"status": Database["public"]['Enums']["expense_status"],"supplier_invoice_id": string | null,"tax_amount": number,"tax_amount_myr": number,"tax_code": string | null,"transaction_date": string,"updated_at": string,"vendor_name": string,"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "accountant_remarks"?: string | null,"accounting_code"?: string | null,"accounting_status"?: Database["public"]['Enums']["accounting_status"],"ai_extracted"?: boolean,"amount_myr"?: number,"approved_at"?: string | null,"approved_by"?: string | null,"booked_at"?: string | null,"booked_by"?: string | null,"category_id"?: string | null,"claim_id"?: string | null,"corrects_expense_id"?: string | null,"created_at"?: string,"created_by"?: string,"currency"?: string,"description"?: string | null,"exchange_rate"?: number,"funding_source"?: string,"id"?: string,"invoice_number"?: string | null,"original_amount": number,"paid_by"?: string | null,"paid_by_name"?: string | null,"payment_account_id"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"receipt_missing"?: boolean,"receipt_number"?: string | null,"ref_no"?: string | null,"rejection_reason"?: string | null,"related_project"?: string | null,"sent_to_accountant_at"?: string | null,"status"?: Database["public"]['Enums']["expense_status"],"supplier_invoice_id"?: string | null,"tax_amount"?: number,"tax_amount_myr"?: number,"tax_code"?: string | null,"transaction_date": string,"updated_at"?: string,"vendor_name": string,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
+                    "accountant_remarks"?: string | null,"accounting_code"?: string | null,"accounting_status"?: Database["public"]['Enums']["accounting_status"],"ai_extracted"?: boolean,"amount_myr"?: number,"approved_at"?: string | null,"approved_by"?: string | null,"booked_at"?: string | null,"booked_by"?: string | null,"category_id"?: string | null,"claim_id"?: string | null,"corrects_expense_id"?: string | null,"created_at"?: string,"created_by"?: string,"currency"?: string,"description"?: string | null,"division_id"?: string | null,"exchange_rate"?: number,"funding_source"?: string,"id"?: string,"invoice_number"?: string | null,"original_amount": number,"paid_by"?: string | null,"paid_by_name"?: string | null,"payment_account_id"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"receipt_missing"?: boolean,"receipt_number"?: string | null,"ref_no"?: string | null,"rejection_reason"?: string | null,"related_project"?: string | null,"sent_to_accountant_at"?: string | null,"status"?: Database["public"]['Enums']["expense_status"],"supplier_invoice_id"?: string | null,"tax_amount"?: number,"tax_amount_myr"?: number,"tax_code"?: string | null,"transaction_date": string,"updated_at"?: string,"vendor_name": string,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
                   }
                   Update: {
-                    "accountant_remarks"?: string | null,"accounting_code"?: string | null,"accounting_status"?: Database["public"]['Enums']["accounting_status"],"ai_extracted"?: boolean,"amount_myr"?: number,"approved_at"?: string | null,"approved_by"?: string | null,"booked_at"?: string | null,"booked_by"?: string | null,"category_id"?: string | null,"claim_id"?: string | null,"corrects_expense_id"?: string | null,"created_at"?: string,"created_by"?: string,"currency"?: string,"description"?: string | null,"exchange_rate"?: number,"funding_source"?: string,"id"?: string,"invoice_number"?: string | null,"original_amount"?: number,"paid_by"?: string | null,"paid_by_name"?: string | null,"payment_account_id"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"receipt_missing"?: boolean,"receipt_number"?: string | null,"ref_no"?: string | null,"rejection_reason"?: string | null,"related_project"?: string | null,"sent_to_accountant_at"?: string | null,"status"?: Database["public"]['Enums']["expense_status"],"supplier_invoice_id"?: string | null,"tax_amount"?: number,"tax_amount_myr"?: number,"tax_code"?: string | null,"transaction_date"?: string,"updated_at"?: string,"vendor_name"?: string,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
+                    "accountant_remarks"?: string | null,"accounting_code"?: string | null,"accounting_status"?: Database["public"]['Enums']["accounting_status"],"ai_extracted"?: boolean,"amount_myr"?: number,"approved_at"?: string | null,"approved_by"?: string | null,"booked_at"?: string | null,"booked_by"?: string | null,"category_id"?: string | null,"claim_id"?: string | null,"corrects_expense_id"?: string | null,"created_at"?: string,"created_by"?: string,"currency"?: string,"description"?: string | null,"division_id"?: string | null,"exchange_rate"?: number,"funding_source"?: string,"id"?: string,"invoice_number"?: string | null,"original_amount"?: number,"paid_by"?: string | null,"paid_by_name"?: string | null,"payment_account_id"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"receipt_missing"?: boolean,"receipt_number"?: string | null,"ref_no"?: string | null,"rejection_reason"?: string | null,"related_project"?: string | null,"sent_to_accountant_at"?: string | null,"status"?: Database["public"]['Enums']["expense_status"],"supplier_invoice_id"?: string | null,"tax_amount"?: number,"tax_amount_myr"?: number,"tax_code"?: string | null,"transaction_date"?: string,"updated_at"?: string,"vendor_name"?: string,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -466,6 +550,12 @@ isOneToOne: false
       referencedRelation: "currencies"
       referencedColumns: ["code"]
     },{
+      foreignKeyName: "expenses_division_id_fkey"
+      columns: ["division_id"]
+isOneToOne: false
+      referencedRelation: "business_divisions"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "expenses_paid_by_fkey"
       columns: ["paid_by"]
 isOneToOne: false
@@ -509,6 +599,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"feature_flags": {
+                  Row: {
+                    "description_zh": string | null,"enabled": boolean,"key": string,"label": string,"label_zh": string | null,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "description_zh"?: string | null,"enabled"?: boolean,"key": string,"label": string,"label_zh"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "description_zh"?: string | null,"enabled"?: boolean,"key"?: string,"label"?: string,"label_zh"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "feature_flags_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"financial_accounts": {
                   Row: {
                     "account_number_last4": string | null,"account_type": Database["public"]['Enums']["account_type"],"bank_name": string | null,"created_at": string,"created_by": string | null,"currency": string,"id": string,"is_active": boolean,"name": string,"notes": string | null,"opening_balance": number,"opening_date": string,"updated_at": string
@@ -534,6 +644,386 @@ isOneToOne: false
       referencedRelation: "currencies"
       referencedColumns: ["code"]
     }
+                  ]
+                },"hq_ai_settings": {
+                  Row: {
+                    "ai_enabled": boolean,"briefing_time": string,"daily_budget_usd": number,"emergency_reserve_usd": number,"id": number,"max_agent_turns": number,"max_tokens_per_task": number,"monthly_budget_usd": number,"provider": string,"quiet_hours_end": string,"quiet_hours_start": string,"tier1_model": string,"tier2_model": string,"tier3_model": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ai_enabled"?: boolean,"briefing_time"?: string,"daily_budget_usd"?: number,"emergency_reserve_usd"?: number,"id"?: number,"max_agent_turns"?: number,"max_tokens_per_task"?: number,"monthly_budget_usd"?: number,"provider"?: string,"quiet_hours_end"?: string,"quiet_hours_start"?: string,"tier1_model"?: string,"tier2_model"?: string,"tier3_model"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "ai_enabled"?: boolean,"briefing_time"?: string,"daily_budget_usd"?: number,"emergency_reserve_usd"?: number,"id"?: number,"max_agent_turns"?: number,"max_tokens_per_task"?: number,"monthly_budget_usd"?: number,"provider"?: string,"quiet_hours_end"?: string,"quiet_hours_start"?: string,"tier1_model"?: string,"tier2_model"?: string,"tier3_model"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hq_ai_settings_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"hq_ai_usage_logs": {
+                  Row: {
+                    "agent_id": string | null,"automation_id": string | null,"cache_read_tokens": number,"cost_usd": number,"created_at": string,"division_id": string | null,"id": string,"input_tokens": number,"model": string,"output_tokens": number,"status": string,"task_id": string | null,"tier": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agent_id"?: string | null,"automation_id"?: string | null,"cache_read_tokens"?: number,"cost_usd"?: number,"created_at"?: string,"division_id"?: string | null,"id"?: string,"input_tokens"?: number,"model": string,"output_tokens"?: number,"status"?: string,"task_id"?: string | null,"tier": number
+                  }
+                  Update: {
+                    "agent_id"?: string | null,"automation_id"?: string | null,"cache_read_tokens"?: number,"cost_usd"?: number,"created_at"?: string,"division_id"?: string | null,"id"?: string,"input_tokens"?: number,"model"?: string,"output_tokens"?: number,"status"?: string,"task_id"?: string | null,"tier"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hq_ai_usage_automation_fk"
+      columns: ["automation_id"]
+isOneToOne: false
+      referencedRelation: "hq_automations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_ai_usage_logs_agent_id_fkey"
+      columns: ["agent_id"]
+isOneToOne: false
+      referencedRelation: "ai_agents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_ai_usage_logs_division_id_fkey"
+      columns: ["division_id"]
+isOneToOne: false
+      referencedRelation: "business_divisions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_ai_usage_logs_task_id_fkey"
+      columns: ["task_id"]
+isOneToOne: false
+      referencedRelation: "hq_tasks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"hq_approval_requests": {
+                  Row: {
+                    "amount_myr": number | null,"category": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"details": string | null,"division_id": string | null,"id": string,"ref_no": string | null,"requested_by_agent_id": string | null,"requested_by_user_id": string | null,"status": string,"task_id": string | null,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_myr"?: number | null,"category"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"details"?: string | null,"division_id"?: string | null,"id"?: string,"ref_no"?: string | null,"requested_by_agent_id"?: string | null,"requested_by_user_id"?: string | null,"status"?: string,"task_id"?: string | null,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount_myr"?: number | null,"category"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"details"?: string | null,"division_id"?: string | null,"id"?: string,"ref_no"?: string | null,"requested_by_agent_id"?: string | null,"requested_by_user_id"?: string | null,"status"?: string,"task_id"?: string | null,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hq_approval_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_approval_requests_division_id_fkey"
+      columns: ["division_id"]
+isOneToOne: false
+      referencedRelation: "business_divisions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_approval_requests_requested_by_agent_id_fkey"
+      columns: ["requested_by_agent_id"]
+isOneToOne: false
+      referencedRelation: "ai_agents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_approval_requests_requested_by_user_id_fkey"
+      columns: ["requested_by_user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_approval_requests_task_id_fkey"
+      columns: ["task_id"]
+isOneToOne: false
+      referencedRelation: "hq_tasks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"hq_automation_runs": {
+                  Row: {
+                    "automation_id": string,"details": Json | null,"error": string | null,"findings": number,"finished_at": string | null,"id": string,"message": string | null,"started_at": string,"status": string,"tasks_closed": number,"tasks_created": number,"tasks_updated": number,"trigger": string,"triggered_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "automation_id": string,"details"?: Json | null,"error"?: string | null,"findings"?: number,"finished_at"?: string | null,"id"?: string,"message"?: string | null,"started_at"?: string,"status": string,"tasks_closed"?: number,"tasks_created"?: number,"tasks_updated"?: number,"trigger"?: string,"triggered_by"?: string | null
+                  }
+                  Update: {
+                    "automation_id"?: string,"details"?: Json | null,"error"?: string | null,"findings"?: number,"finished_at"?: string | null,"id"?: string,"message"?: string | null,"started_at"?: string,"status"?: string,"tasks_closed"?: number,"tasks_created"?: number,"tasks_updated"?: number,"trigger"?: string,"triggered_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hq_automation_runs_automation_id_fkey"
+      columns: ["automation_id"]
+isOneToOne: false
+      referencedRelation: "hq_automations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_automation_runs_triggered_by_fkey"
+      columns: ["triggered_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"hq_automations": {
+                  Row: {
+                    "actions_zh": string | null,"agent_id": string | null,"ai_tier": number,"approval_rule_zh": string | null,"category": string,"code": string,"conditions_zh": string | null,"consecutive_failures": number,"created_at": string,"description_zh": string | null,"division_id": string | null,"frequency": string,"handler": string | null,"id": string,"last_error": string | null,"last_message": string | null,"last_run_at": string | null,"last_status": string | null,"max_ai_cost_usd": number,"name": string,"name_zh": string | null,"next_run_at": string | null,"required_level": number,"requires": (string)[],"retry_max": number,"run_at": string,"sort_order": number,"status": string,"trigger_event": string | null,"trigger_type": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actions_zh"?: string | null,"agent_id"?: string | null,"ai_tier"?: number,"approval_rule_zh"?: string | null,"category": string,"code": string,"conditions_zh"?: string | null,"consecutive_failures"?: number,"created_at"?: string,"description_zh"?: string | null,"division_id"?: string | null,"frequency"?: string,"handler"?: string | null,"id"?: string,"last_error"?: string | null,"last_message"?: string | null,"last_run_at"?: string | null,"last_status"?: string | null,"max_ai_cost_usd"?: number,"name": string,"name_zh"?: string | null,"next_run_at"?: string | null,"required_level"?: number,"requires"?: (string)[],"retry_max"?: number,"run_at"?: string,"sort_order"?: number,"status"?: string,"trigger_event"?: string | null,"trigger_type"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "actions_zh"?: string | null,"agent_id"?: string | null,"ai_tier"?: number,"approval_rule_zh"?: string | null,"category"?: string,"code"?: string,"conditions_zh"?: string | null,"consecutive_failures"?: number,"created_at"?: string,"description_zh"?: string | null,"division_id"?: string | null,"frequency"?: string,"handler"?: string | null,"id"?: string,"last_error"?: string | null,"last_message"?: string | null,"last_run_at"?: string | null,"last_status"?: string | null,"max_ai_cost_usd"?: number,"name"?: string,"name_zh"?: string | null,"next_run_at"?: string | null,"required_level"?: number,"requires"?: (string)[],"retry_max"?: number,"run_at"?: string,"sort_order"?: number,"status"?: string,"trigger_event"?: string | null,"trigger_type"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hq_automations_agent_id_fkey"
+      columns: ["agent_id"]
+isOneToOne: false
+      referencedRelation: "ai_agents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_automations_division_id_fkey"
+      columns: ["division_id"]
+isOneToOne: false
+      referencedRelation: "business_divisions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"hq_briefings": {
+                  Row: {
+                    "agent_id": string | null,"content": NonNullable<Json>,"created_at": string,"for_date": string,"id": string,"kind": string,"title": string,"whatsapp_status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agent_id"?: string | null,"content": NonNullable<Json>,"created_at"?: string,"for_date": string,"id"?: string,"kind": string,"title": string,"whatsapp_status"?: string
+                  }
+                  Update: {
+                    "agent_id"?: string | null,"content"?: NonNullable<Json>,"created_at"?: string,"for_date"?: string,"id"?: string,"kind"?: string,"title"?: string,"whatsapp_status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hq_briefings_agent_id_fkey"
+      columns: ["agent_id"]
+isOneToOne: false
+      referencedRelation: "ai_agents"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"hq_departments": {
+                  Row: {
+                    "code": string,"description_zh": string | null,"head_agent_id": string | null,"id": string,"kind": string,"name": string,"name_zh": string | null,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"description_zh"?: string | null,"head_agent_id"?: string | null,"id"?: string,"kind"?: string,"name": string,"name_zh"?: string | null,"sort_order"?: number
+                  }
+                  Update: {
+                    "code"?: string,"description_zh"?: string | null,"head_agent_id"?: string | null,"id"?: string,"kind"?: string,"name"?: string,"name_zh"?: string | null,"sort_order"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hq_departments_head_fk"
+      columns: ["head_agent_id"]
+isOneToOne: false
+      referencedRelation: "ai_agents"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"hq_integrations": {
+                  Row: {
+                    "auth_status": string | null,"category": string,"data_scope": string | null,"key": string,"last_error": string | null,"last_sync_at": string | null,"name": string,"name_zh": string | null,"permission_scope": string | null,"retry_status": string | null,"sort_order": number,"status": string,"sync_frequency": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth_status"?: string | null,"category": string,"data_scope"?: string | null,"key": string,"last_error"?: string | null,"last_sync_at"?: string | null,"name": string,"name_zh"?: string | null,"permission_scope"?: string | null,"retry_status"?: string | null,"sort_order"?: number,"status"?: string,"sync_frequency"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "auth_status"?: string | null,"category"?: string,"data_scope"?: string | null,"key"?: string,"last_error"?: string | null,"last_sync_at"?: string | null,"name"?: string,"name_zh"?: string | null,"permission_scope"?: string | null,"retry_status"?: string | null,"sort_order"?: number,"status"?: string,"sync_frequency"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"hq_knowledge_docs": {
+                  Row: {
+                    "access_level": string,"approved_at": string | null,"approved_by": string | null,"body": string,"category": string,"created_at": string,"created_by": string | null,"division_id": string | null,"id": string,"source": string | null,"status": string,"title": string,"updated_at": string,"updated_by": string | null,"valid_until": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "access_level"?: string,"approved_at"?: string | null,"approved_by"?: string | null,"body"?: string,"category": string,"created_at"?: string,"created_by"?: string | null,"division_id"?: string | null,"id"?: string,"source"?: string | null,"status"?: string,"title": string,"updated_at"?: string,"updated_by"?: string | null,"valid_until"?: string | null,"version"?: number
+                  }
+                  Update: {
+                    "access_level"?: string,"approved_at"?: string | null,"approved_by"?: string | null,"body"?: string,"category"?: string,"created_at"?: string,"created_by"?: string | null,"division_id"?: string | null,"id"?: string,"source"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"valid_until"?: string | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hq_knowledge_docs_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_knowledge_docs_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_knowledge_docs_division_id_fkey"
+      columns: ["division_id"]
+isOneToOne: false
+      referencedRelation: "business_divisions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_knowledge_docs_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"hq_knowledge_versions": {
+                  Row: {
+                    "body": string,"changed_at": string,"changed_by": string | null,"doc_id": string,"id": string,"status": string,"title": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"changed_at"?: string,"changed_by"?: string | null,"doc_id": string,"id"?: string,"status": string,"title": string,"version": number
+                  }
+                  Update: {
+                    "body"?: string,"changed_at"?: string,"changed_by"?: string | null,"doc_id"?: string,"id"?: string,"status"?: string,"title"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hq_knowledge_versions_changed_by_fkey"
+      columns: ["changed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_knowledge_versions_doc_id_fkey"
+      columns: ["doc_id"]
+isOneToOne: false
+      referencedRelation: "hq_knowledge_docs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"hq_task_events": {
+                  Row: {
+                    "actor_agent_id": string | null,"actor_user_id": string | null,"body": string | null,"created_at": string,"from_status": string | null,"id": string,"kind": string,"task_id": string,"to_status": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_agent_id"?: string | null,"actor_user_id"?: string | null,"body"?: string | null,"created_at"?: string,"from_status"?: string | null,"id"?: string,"kind": string,"task_id": string,"to_status"?: string | null
+                  }
+                  Update: {
+                    "actor_agent_id"?: string | null,"actor_user_id"?: string | null,"body"?: string | null,"created_at"?: string,"from_status"?: string | null,"id"?: string,"kind"?: string,"task_id"?: string,"to_status"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hq_task_events_actor_agent_id_fkey"
+      columns: ["actor_agent_id"]
+isOneToOne: false
+      referencedRelation: "ai_agents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_task_events_actor_user_id_fkey"
+      columns: ["actor_user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_task_events_task_id_fkey"
+      columns: ["task_id"]
+isOneToOne: false
+      referencedRelation: "hq_tasks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"hq_tasks": {
+                  Row: {
+                    "actual_cost_usd": number,"assignee_agent_id": string | null,"assignee_user_id": string | null,"auto_closed": boolean,"automation_id": string | null,"completed_at": string | null,"created_at": string,"created_by": string | null,"created_by_agent_id": string | null,"dedupe_key": string | null,"deliverables": string | null,"department_id": string | null,"division_id": string | null,"due_date": string | null,"estimated_cost_usd": number,"execution_plan": string | null,"id": string,"last_seen_at": string | null,"link": string | null,"objective": string | null,"occurrences": number,"parent_task_id": string | null,"priority": string,"ref_no": string | null,"reopen_count": number,"requires_approval": boolean,"result": string | null,"source": string,"started_at": string | null,"status": string,"title": string,"updated_at": string,"verification": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actual_cost_usd"?: number,"assignee_agent_id"?: string | null,"assignee_user_id"?: string | null,"auto_closed"?: boolean,"automation_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"created_by_agent_id"?: string | null,"dedupe_key"?: string | null,"deliverables"?: string | null,"department_id"?: string | null,"division_id"?: string | null,"due_date"?: string | null,"estimated_cost_usd"?: number,"execution_plan"?: string | null,"id"?: string,"last_seen_at"?: string | null,"link"?: string | null,"objective"?: string | null,"occurrences"?: number,"parent_task_id"?: string | null,"priority"?: string,"ref_no"?: string | null,"reopen_count"?: number,"requires_approval"?: boolean,"result"?: string | null,"source"?: string,"started_at"?: string | null,"status"?: string,"title": string,"updated_at"?: string,"verification"?: string | null
+                  }
+                  Update: {
+                    "actual_cost_usd"?: number,"assignee_agent_id"?: string | null,"assignee_user_id"?: string | null,"auto_closed"?: boolean,"automation_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"created_by_agent_id"?: string | null,"dedupe_key"?: string | null,"deliverables"?: string | null,"department_id"?: string | null,"division_id"?: string | null,"due_date"?: string | null,"estimated_cost_usd"?: number,"execution_plan"?: string | null,"id"?: string,"last_seen_at"?: string | null,"link"?: string | null,"objective"?: string | null,"occurrences"?: number,"parent_task_id"?: string | null,"priority"?: string,"ref_no"?: string | null,"reopen_count"?: number,"requires_approval"?: boolean,"result"?: string | null,"source"?: string,"started_at"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"verification"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hq_tasks_assignee_agent_id_fkey"
+      columns: ["assignee_agent_id"]
+isOneToOne: false
+      referencedRelation: "ai_agents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_tasks_assignee_user_id_fkey"
+      columns: ["assignee_user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_tasks_automation_fk"
+      columns: ["automation_id"]
+isOneToOne: false
+      referencedRelation: "hq_automations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_tasks_created_by_agent_id_fkey"
+      columns: ["created_by_agent_id"]
+isOneToOne: false
+      referencedRelation: "ai_agents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_tasks_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_tasks_department_id_fkey"
+      columns: ["department_id"]
+isOneToOne: false
+      referencedRelation: "hq_departments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_tasks_division_id_fkey"
+      columns: ["division_id"]
+isOneToOne: false
+      referencedRelation: "business_divisions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_tasks_parent_task_id_fkey"
+      columns: ["parent_task_id"]
+isOneToOne: false
+      referencedRelation: "hq_tasks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"hq_tools": {
+                  Row: {
+                    "description_zh": string | null,"integration": string | null,"key": string,"level": number,"name": string,"name_zh": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "description_zh"?: string | null,"integration"?: string | null,"key": string,"level": number,"name": string,"name_zh"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "description_zh"?: string | null,"integration"?: string | null,"key"?: string,"level"?: number,"name"?: string,"name_zh"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"income_records": {
                   Row: {
@@ -1232,6 +1722,11 @@ isOneToOne: false
               "expenses": number,"month": string,"revenue": number
             }[]
                            },
+"division_performance":
+{ Args: { "p_from": string,"p_to": string }; Returns: {
+              "code": string,"color": string,"customers": number,"division_id": string,"expenses": number,"monthly_target_myr": number,"name": string,"name_zh": string,"profit": number,"revenue": number,"revenue_count": number,"status": string
+            }[]
+                           },
 "expense_by_category":
 { Args: { "p_from": string,"p_to": string }; Returns: {
               "amount": number,"category": string,"category_zh": string,"count": number
@@ -1250,6 +1745,109 @@ isOneToOne: false
                            },
 "has_role":
 { Args: { "roles": (Database["public"]['Enums']["app_role"])[] }; Returns: boolean
+                           },
+"hq_agent_can":
+{ Args: { "p_agent": string,"p_tool": string }; Returns: boolean
+                           },
+"hq_build_briefing":
+{ Args: { "p_date": string }; Returns: Json
+                           },
+"hq_next_run":
+{ Args: { "p_frequency": string,"p_from"?: string,"p_run_at": string }; Returns: string
+                           },
+"hq_rule_automation_health":
+{ Args: { "p_automation": string,"p_dry": boolean }; Returns: Database["public"]['CompositeTypes']["hq_finding"][]
+                          SetofOptions: {
+        from: "*"
+        to: "hq_finding"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"hq_rule_company_profile":
+{ Args: { "p_automation": string,"p_dry": boolean }; Returns: Database["public"]['CompositeTypes']["hq_finding"][]
+                          SetofOptions: {
+        from: "*"
+        to: "hq_finding"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"hq_rule_customer_contact":
+{ Args: { "p_automation": string,"p_dry": boolean }; Returns: Database["public"]['CompositeTypes']["hq_finding"][]
+                          SetofOptions: {
+        from: "*"
+        to: "hq_finding"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"hq_rule_daily_briefing":
+{ Args: { "p_automation": string,"p_dry": boolean }; Returns: Database["public"]['CompositeTypes']["hq_finding"][]
+                          SetofOptions: {
+        from: "*"
+        to: "hq_finding"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"hq_rule_division_health":
+{ Args: { "p_automation": string,"p_dry": boolean }; Returns: Database["public"]['CompositeTypes']["hq_finding"][]
+                          SetofOptions: {
+        from: "*"
+        to: "hq_finding"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"hq_rule_duplicates":
+{ Args: { "p_automation": string,"p_dry": boolean }; Returns: Database["public"]['CompositeTypes']["hq_finding"][]
+                          SetofOptions: {
+        from: "*"
+        to: "hq_finding"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"hq_rule_missing_receipts":
+{ Args: { "p_automation": string,"p_dry": boolean }; Returns: Database["public"]['CompositeTypes']["hq_finding"][]
+                          SetofOptions: {
+        from: "*"
+        to: "hq_finding"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"hq_rule_receivables":
+{ Args: { "p_automation": string,"p_dry": boolean }; Returns: Database["public"]['CompositeTypes']["hq_finding"][]
+                          SetofOptions: {
+        from: "*"
+        to: "hq_finding"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"hq_rule_sales_targets":
+{ Args: { "p_automation": string,"p_dry": boolean }; Returns: Database["public"]['CompositeTypes']["hq_finding"][]
+                          SetofOptions: {
+        from: "*"
+        to: "hq_finding"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"hq_rule_task_backlog":
+{ Args: { "p_automation": string,"p_dry": boolean }; Returns: Database["public"]['CompositeTypes']["hq_finding"][]
+                          SetofOptions: {
+        from: "*"
+        to: "hq_finding"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"hq_rule_weekly_review":
+{ Args: { "p_automation": string,"p_dry": boolean }; Returns: Database["public"]['CompositeTypes']["hq_finding"][]
+                          SetofOptions: {
+        from: "*"
+        to: "hq_finding"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"hq_run_automation":
+{ Args: { "p_code": string,"p_dry_run"?: boolean,"p_trigger"?: string }; Returns: Json
+                           },
+"hq_run_due_automations":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "is_active_user":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -1300,7 +1898,9 @@ isOneToOne: false
             "account_type": "bank"|"cash"|"stripe"|"ewallet"|"founder_advance"|"other","accounting_status": "not_sent"|"pending_review"|"reviewed"|"query"|"missing_documents"|"booked","app_role": "owner"|"finance_admin"|"accountant"|"employee"|"customer_service","claim_status": "draft"|"submitted"|"pending_approval"|"approved"|"sent_to_accountant"|"processing_payment"|"reimbursed"|"closed"|"rejected"|"returned_for_amendment"|"missing_documents"|"cancelled","expense_status": "draft"|"pending_approval"|"approved"|"rejected"|"void","payment_method": "bank_transfer"|"credit_card"|"debit_card"|"cash"|"ewallet"|"online_banking"|"cheque"|"stripe"|"paypal"|"other","sales_invoice_status": "draft"|"issued"|"unpaid"|"partially_paid"|"paid"|"overdue"|"cancelled"|"refunded"
           }
           CompositeTypes: {
-            [_ in never]: never
+            "hq_finding": {
+                        "dedupe_key": string | null,"title": string | null,"objective": string | null,"division_id": string | null,"priority": string | null,"link": string | null,"due_date": string | null
+                      }
           }
         }
 }
