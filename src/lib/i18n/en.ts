@@ -27,6 +27,10 @@ export const en = {
   // periods
   "period.this_month": "This month", "period.last_month": "Last month", "period.this_quarter": "This quarter", "period.this_year": "This year", "period.custom": "Custom range",
   // auth
+  "auth.not_confirmed": "This email has not been confirmed yet. Ask the Owner to confirm the account.",
+  "auth.failed": "Sign-in failed",
+  "auth.inactive": "This account has been deactivated. Please contact the Owner.",
+  "auth.no_profile": "Signed in, but this account has no profile in the system. Ask the Owner to re-create the account.",
   "auth.sign_in": "Sign in", "auth.email": "Email", "auth.password": "Password", "auth.forgot": "Forgot password?", "auth.welcome": "Welcome back",
   "auth.sign_in_desc": "Sign in to the DK Healing AI Office", "auth.invalid": "Invalid email or password", "auth.mfa_title": "Two-factor authentication",
   "auth.mfa_desc": "Enter the 6-digit code from your authenticator app", "auth.verify": "Verify", "auth.reset_sent": "If the email exists, a reset link has been sent.",
