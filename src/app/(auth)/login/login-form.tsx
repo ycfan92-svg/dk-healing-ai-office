@@ -21,7 +21,19 @@ export function LoginForm({ next }: { next: string }) {
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithPassword({ email: String(fd.get("email")), password: String(fd.get("password")) });
     if (error) {
-      setError(t("auth.invalid"));
+      // Show the real reason for anything other than a wrong email/password, so setup problems are visible.
+      const code = (error as { code?: string }).code;
+      setError(code === "invalid_credentials" ? t("auth.invalid")
+        : code === "email_not_confirmed" ? t("auth.not_confirmed")
+        : `${t("auth.failed")} (${error.message})`);
+      setLoading(false);
+      return;
+    }
+    const { data: { user } } = await supabase.auth.getUser();
+    const { data: profile } = user ? await supabase.from("profiles").select("is_active").eq("id", user.id).maybeSingle() : { data: null };
+    if (!profile || !profile.is_active) {
+      await supabase.auth.signOut();
+      setError(profile ? t("auth.inactive") : t("auth.no_profile"));
       setLoading(false);
       return;
     }
