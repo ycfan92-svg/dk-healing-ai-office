@@ -29,5 +29,6 @@ GitHub 备份专用（在 GitHub 仓库 Settings → Secrets and variables → A
 
 | Secret | 用途 |
 |---|---|
-| `SUPABASE_DB_URL` | Supabase 的 Session pooler 连接字串（含数据库密码） |
+| `SUPABASE_DB_URL` | Supabase 的 Session pooler 连接字串（原样复制，可保留 `[YOUR-PASSWORD]`） |
+| `SUPABASE_DB_PASSWORD` | 数据库密码（会自动填入连接字串并处理特殊字元） |
 | `BACKUP_PASSWORD` | 备份加密密码，请另外抄写保存，遗失就无法打开备份 |

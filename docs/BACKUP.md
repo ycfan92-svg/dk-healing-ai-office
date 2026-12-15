@@ -12,15 +12,17 @@ Supabase 免费版没有自动备份，所以用 GitHub Actions（私有仓库�
 
 ## 设定（一次性，约 5 分钟）
 
-1. 取得数据库连接字串：Supabase 后台 → 右上角 **Connect** → **Session pooler**，复制连接字串，把 `[YOUR-PASSWORD]` 换成建立项目时设定的数据库密码。
+1. Supabase 页面最上方 **Connect** → **Session pooler**，复制连接字串。**不用修改**，里面保留 `[YOUR-PASSWORD]` 就好。
    > 必须用 Session pooler，GitHub 的服务器不支援 Direct connection 的 IPv6。
-2. 想一个长密码作为 **备份密码**（例如四个随机词语加数字），抄在纸上保存。**遗失这个密码就无法打开备份。**
-3. 打开 GitHub 仓库 → **Settings → Secrets and variables → Actions → New repository secret**，新增：
-   - `SUPABASE_DB_URL` = 第 1 步的连接字串
-   - `BACKUP_PASSWORD` = 第 2 步的密码
-4. 打开 **Actions → Daily backup → Run workflow**，等 1–2 分钟出现绿色勾，就代表成功。
+2. 准备数据库密码。忘记了可以到 Project Settings → Database → Reset database password 重设，建议只用字母和数字。
+3. 想一个长密码作为 **备份密码**，抄在纸上保存。**遗失这个密码就无法打开备份。**
+4. GitHub 仓库 → **Settings → Secrets and variables → Actions → New repository secret**，新增三个：
+   - `SUPABASE_DB_URL` = 第 1 步复制的连接字串（原样贴上）
+   - `SUPABASE_DB_PASSWORD` = 数据库密码
+   - `BACKUP_PASSWORD` = 备份密码
+5. **Actions → Daily backup → Run workflow**，等 1 到 2 分钟出现绿色勾，就代表成功。
 
-> 仓库必须保持 **Private**。
+> 仓库必须保持 **Private**。如果连接字串里已经直接写入密码，也可以不设定 `SUPABASE_DB_PASSWORD`。
 
 ## 下载备份
 
