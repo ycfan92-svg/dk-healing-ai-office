@@ -45,6 +45,7 @@ export function klHour(d = new Date()) {
 export function stateIcon(actual: string) {
   switch (actual) {
     case "working": return "💻";
+    case "in_meeting": return "🗣️";
     case "reviewing": return "📄";
     case "waiting_approval": return "⏳";
     case "waiting_data": return "❔";

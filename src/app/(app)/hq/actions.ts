@@ -288,7 +288,7 @@ export async function runAutomation(code: string, dryRun: boolean): Promise<Acti
     const res = check(await supabase.rpc("hq_run_automation", { p_code: code, p_dry_run: dryRun, p_trigger: dryRun ? "test" : "manual" })) as {
       ok: boolean; message?: string; error?: string; details?: { title: string; objective: string | null; priority: string }[];
     };
-    refresh("/hq/automations", "/hq/tasks");
+    refresh("/hq/automations", "/hq/tasks", "/hq/meetings", "/hq/office");
     if (!res.ok) throw new Error(res.error ?? "Failed");
     return { ok: true, message: res.message ?? "", details: res.details };
   });
