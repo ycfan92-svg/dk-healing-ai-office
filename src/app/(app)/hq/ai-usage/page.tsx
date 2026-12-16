@@ -13,7 +13,7 @@ import { AiSettingsForm, FlagToggle, KillSwitch } from "./ai-actions";
 export const metadata = { title: "AI Cost" };
 
 const usd = (n: number) => `$${n.toFixed(n > 0 && n < 0.01 ? 4 : 2)}`;
-const TOGGLEABLE = new Set(["hq", "hq.scheduler"]);
+const TOGGLEABLE = new Set(["hq", "hq.scheduler", "hq.virtual_office"]);
 
 export default async function AiUsagePage() {
   const { s, loc, T, ready, installed } = await hqPage();

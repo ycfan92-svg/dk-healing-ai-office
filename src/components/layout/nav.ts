@@ -17,6 +17,7 @@ export const NAV: NavGroup[] = [
   ]},
   { key: "nav.hq", items: [
     { href: "/hq", key: "nav.hq_command", icon: Building2, cap: "hq.view", flag: "hq", exact: true },
+    { href: "/hq/office", key: "nav.hq_office", icon: Gamepad2, cap: "hq.view", flag: "hq" },
     { href: "/hq/divisions", key: "nav.hq_divisions", icon: Store, cap: "hq.view", flag: "hq" },
     { href: "/hq/agents", key: "nav.hq_agents", icon: Bot, cap: "hq.view", flag: "hq" },
     { href: "/hq/tasks", key: "nav.hq_tasks", icon: KanbanSquare, cap: "hq.view", flag: "hq" },
@@ -24,7 +25,6 @@ export const NAV: NavGroup[] = [
     { href: "/hq/automations", key: "nav.hq_automations", icon: Workflow, cap: "hq.view", flag: "hq" },
     { href: "/hq/knowledge", key: "nav.hq_knowledge", icon: BookOpen, cap: "hq.view", flag: "hq" },
     { href: "/hq/ai-usage", key: "nav.hq_ai_usage", icon: Coins, cap: "hq.view", flag: "hq" },
-    { href: "/hq/office", key: "nav.hq_office", icon: Gamepad2, cap: "hq.view", flag: "hq", phase: 2 },
   ]},
   { key: "nav.finance", items: [
     { href: "/revenue", key: "nav.revenue", icon: TrendingUp, cap: "revenue.manage" },

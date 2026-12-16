@@ -18,5 +18,12 @@ Capabilities `hq.view` (owner, finance_admin) and `hq.manage` (owner). Employees
 ## Tests
 `tests/db/hq.test.ts` (RLS, approval rejection, dedupe, failure retry/escalation, standby no-AI, Not Connected, knowledge versioning, no-delete) and `tests/unit/nova.test.ts`.
 
+## Phase 2 — Living virtual office (`/hq/office`)
+- Canvas 2D isometric renderer (`src/app/(app)/hq/office/engine.ts`), no game-engine dependency. Modular map in `src/lib/hq/office/map.ts` (4 floors, rooms, desks, furniture, A* pathfinding with walls/doors).
+- Actual state comes from `hq_tasks` / failing automations (`src/lib/hq/office/state.ts`); presence follows the visual shift (Malaysia time) but real work always shows. Registered/paused agents leave an empty desk with a name plate.
+- Visual-only simulation: coffee breaks (standby only), BUBBLE cleaning, GUARDIAN patrol (shows 🚨 when real security/automation issues are open), COCO serving, MOCHI greeting. Real task events trigger document hand-offs between desks and a 🎉 on completion.
+- Founder character (WASD / arrows / click-to-walk, elevator between floors), employee and room panels (chat, assign task, pause/resume), Management mode list. Polls `getOfficeSnapshot()` every 20 s while visible; rendering stops when leaving game mode; phones run at ~30 fps and 1× pixel ratio.
+- Gated by feature flag `hq.virtual_office` (owner can turn it on from the page or AI Cost → feature flags).
+
 ## Next phases
-P2 virtual office (`/hq/office` placeholder) · P3 WhatsApp, meetings, AI runtime · P4 revenue integrations · P5 mobile & optimisation.
+P3 WhatsApp, meetings, AI runtime · P4 revenue integrations · P5 mobile & optimisation.
