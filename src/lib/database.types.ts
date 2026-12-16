@@ -917,6 +917,90 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"hq_meeting_messages": {
+                  Row: {
+                    "agent_id": string | null,"body": string,"created_at": string,"id": string,"meeting_id": string,"purpose": string,"task_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agent_id"?: string | null,"body": string,"created_at"?: string,"id"?: string,"meeting_id": string,"purpose": string,"task_id"?: string | null
+                  }
+                  Update: {
+                    "agent_id"?: string | null,"body"?: string,"created_at"?: string,"id"?: string,"meeting_id"?: string,"purpose"?: string,"task_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hq_meeting_messages_agent_id_fkey"
+      columns: ["agent_id"]
+isOneToOne: false
+      referencedRelation: "ai_agents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_meeting_messages_meeting_id_fkey"
+      columns: ["meeting_id"]
+isOneToOne: false
+      referencedRelation: "hq_meetings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_meeting_messages_task_id_fkey"
+      columns: ["task_id"]
+isOneToOne: false
+      referencedRelation: "hq_tasks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"hq_meetings": {
+                  Row: {
+                    "agenda": NonNullable<Json>,"ai_cost_usd": number,"approval_required": boolean,"automation_id": string | null,"cancel_reason": string | null,"chair_agent_id": string | null,"created_at": string,"created_by": string | null,"decisions": NonNullable<Json>,"ended_at": string | null,"id": string,"kind": string,"minutes": string | null,"mode": string,"objective": string | null,"participant_ids": (string)[],"ref_no": string | null,"risks": NonNullable<Json>,"room_code": string | null,"started_at": string | null,"status": string,"supporting_data": NonNullable<Json>,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agenda"?: NonNullable<Json>,"ai_cost_usd"?: number,"approval_required"?: boolean,"automation_id"?: string | null,"cancel_reason"?: string | null,"chair_agent_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"decisions"?: NonNullable<Json>,"ended_at"?: string | null,"id"?: string,"kind": string,"minutes"?: string | null,"mode"?: string,"objective"?: string | null,"participant_ids"?: (string)[],"ref_no"?: string | null,"risks"?: NonNullable<Json>,"room_code"?: string | null,"started_at"?: string | null,"status"?: string,"supporting_data"?: NonNullable<Json>,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "agenda"?: NonNullable<Json>,"ai_cost_usd"?: number,"approval_required"?: boolean,"automation_id"?: string | null,"cancel_reason"?: string | null,"chair_agent_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"decisions"?: NonNullable<Json>,"ended_at"?: string | null,"id"?: string,"kind"?: string,"minutes"?: string | null,"mode"?: string,"objective"?: string | null,"participant_ids"?: (string)[],"ref_no"?: string | null,"risks"?: NonNullable<Json>,"room_code"?: string | null,"started_at"?: string | null,"status"?: string,"supporting_data"?: NonNullable<Json>,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hq_meetings_automation_id_fkey"
+      columns: ["automation_id"]
+isOneToOne: false
+      referencedRelation: "hq_automations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_meetings_chair_agent_id_fkey"
+      columns: ["chair_agent_id"]
+isOneToOne: false
+      referencedRelation: "ai_agents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_meetings_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"hq_shift_handovers": {
+                  Row: {
+                    "agent_id": string | null,"body": string,"created_at": string,"for_date": string,"from_shift": string,"id": string,"summary": NonNullable<Json>,"title": string,"to_shift": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agent_id"?: string | null,"body": string,"created_at"?: string,"for_date": string,"from_shift": string,"id"?: string,"summary": NonNullable<Json>,"title": string,"to_shift": string
+                  }
+                  Update: {
+                    "agent_id"?: string | null,"body"?: string,"created_at"?: string,"for_date"?: string,"from_shift"?: string,"id"?: string,"summary"?: NonNullable<Json>,"title"?: string,"to_shift"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hq_shift_handovers_agent_id_fkey"
+      columns: ["agent_id"]
+isOneToOne: false
+      referencedRelation: "ai_agents"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"hq_task_events": {
                   Row: {
                     "actor_agent_id": string | null,"actor_user_id": string | null,"body": string | null,"created_at": string,"from_status": string | null,"id": string,"kind": string,"task_id": string,"to_status": string | null
@@ -951,14 +1035,14 @@ isOneToOne: false
                   ]
                 },"hq_tasks": {
                   Row: {
-                    "actual_cost_usd": number,"assignee_agent_id": string | null,"assignee_user_id": string | null,"auto_closed": boolean,"automation_id": string | null,"completed_at": string | null,"created_at": string,"created_by": string | null,"created_by_agent_id": string | null,"dedupe_key": string | null,"deliverables": string | null,"department_id": string | null,"division_id": string | null,"due_date": string | null,"estimated_cost_usd": number,"execution_plan": string | null,"id": string,"last_seen_at": string | null,"link": string | null,"objective": string | null,"occurrences": number,"parent_task_id": string | null,"priority": string,"ref_no": string | null,"reopen_count": number,"requires_approval": boolean,"result": string | null,"source": string,"started_at": string | null,"status": string,"title": string,"updated_at": string,"verification": string | null
+                    "actual_cost_usd": number,"assignee_agent_id": string | null,"assignee_user_id": string | null,"auto_closed": boolean,"automation_id": string | null,"completed_at": string | null,"created_at": string,"created_by": string | null,"created_by_agent_id": string | null,"dedupe_key": string | null,"deliverables": string | null,"department_id": string | null,"division_id": string | null,"due_date": string | null,"estimated_cost_usd": number,"execution_plan": string | null,"id": string,"last_seen_at": string | null,"link": string | null,"meeting_id": string | null,"objective": string | null,"occurrences": number,"parent_task_id": string | null,"priority": string,"ref_no": string | null,"reopen_count": number,"requires_approval": boolean,"result": string | null,"source": string,"started_at": string | null,"status": string,"title": string,"updated_at": string,"verification": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "actual_cost_usd"?: number,"assignee_agent_id"?: string | null,"assignee_user_id"?: string | null,"auto_closed"?: boolean,"automation_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"created_by_agent_id"?: string | null,"dedupe_key"?: string | null,"deliverables"?: string | null,"department_id"?: string | null,"division_id"?: string | null,"due_date"?: string | null,"estimated_cost_usd"?: number,"execution_plan"?: string | null,"id"?: string,"last_seen_at"?: string | null,"link"?: string | null,"objective"?: string | null,"occurrences"?: number,"parent_task_id"?: string | null,"priority"?: string,"ref_no"?: string | null,"reopen_count"?: number,"requires_approval"?: boolean,"result"?: string | null,"source"?: string,"started_at"?: string | null,"status"?: string,"title": string,"updated_at"?: string,"verification"?: string | null
+                    "actual_cost_usd"?: number,"assignee_agent_id"?: string | null,"assignee_user_id"?: string | null,"auto_closed"?: boolean,"automation_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"created_by_agent_id"?: string | null,"dedupe_key"?: string | null,"deliverables"?: string | null,"department_id"?: string | null,"division_id"?: string | null,"due_date"?: string | null,"estimated_cost_usd"?: number,"execution_plan"?: string | null,"id"?: string,"last_seen_at"?: string | null,"link"?: string | null,"meeting_id"?: string | null,"objective"?: string | null,"occurrences"?: number,"parent_task_id"?: string | null,"priority"?: string,"ref_no"?: string | null,"reopen_count"?: number,"requires_approval"?: boolean,"result"?: string | null,"source"?: string,"started_at"?: string | null,"status"?: string,"title": string,"updated_at"?: string,"verification"?: string | null
                   }
                   Update: {
-                    "actual_cost_usd"?: number,"assignee_agent_id"?: string | null,"assignee_user_id"?: string | null,"auto_closed"?: boolean,"automation_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"created_by_agent_id"?: string | null,"dedupe_key"?: string | null,"deliverables"?: string | null,"department_id"?: string | null,"division_id"?: string | null,"due_date"?: string | null,"estimated_cost_usd"?: number,"execution_plan"?: string | null,"id"?: string,"last_seen_at"?: string | null,"link"?: string | null,"objective"?: string | null,"occurrences"?: number,"parent_task_id"?: string | null,"priority"?: string,"ref_no"?: string | null,"reopen_count"?: number,"requires_approval"?: boolean,"result"?: string | null,"source"?: string,"started_at"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"verification"?: string | null
+                    "actual_cost_usd"?: number,"assignee_agent_id"?: string | null,"assignee_user_id"?: string | null,"auto_closed"?: boolean,"automation_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"created_by_agent_id"?: string | null,"dedupe_key"?: string | null,"deliverables"?: string | null,"department_id"?: string | null,"division_id"?: string | null,"due_date"?: string | null,"estimated_cost_usd"?: number,"execution_plan"?: string | null,"id"?: string,"last_seen_at"?: string | null,"link"?: string | null,"meeting_id"?: string | null,"objective"?: string | null,"occurrences"?: number,"parent_task_id"?: string | null,"priority"?: string,"ref_no"?: string | null,"reopen_count"?: number,"requires_approval"?: boolean,"result"?: string | null,"source"?: string,"started_at"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"verification"?: string | null
                   }
                   Relationships: [
                     {
@@ -1002,6 +1086,12 @@ isOneToOne: false
       columns: ["division_id"]
 isOneToOne: false
       referencedRelation: "business_divisions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hq_tasks_meeting_id_fkey"
+      columns: ["meeting_id"]
+isOneToOne: false
+      referencedRelation: "hq_meetings"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "hq_tasks_parent_task_id_fkey"
@@ -1803,6 +1893,14 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"hq_rule_meeting":
+{ Args: { "p_automation": string,"p_dry": boolean }; Returns: Database["public"]['CompositeTypes']["hq_finding"][]
+                          SetofOptions: {
+        from: "*"
+        to: "hq_finding"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "hq_rule_missing_receipts":
 { Args: { "p_automation": string,"p_dry": boolean }; Returns: Database["public"]['CompositeTypes']["hq_finding"][]
                           SetofOptions: {
@@ -1820,6 +1918,14 @@ isOneToOne: false
         isSetofReturn: true
       } },
 "hq_rule_sales_targets":
+{ Args: { "p_automation": string,"p_dry": boolean }; Returns: Database["public"]['CompositeTypes']["hq_finding"][]
+                          SetofOptions: {
+        from: "*"
+        to: "hq_finding"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"hq_rule_shift_handover":
 { Args: { "p_automation": string,"p_dry": boolean }; Returns: Database["public"]['CompositeTypes']["hq_finding"][]
                           SetofOptions: {
         from: "*"
