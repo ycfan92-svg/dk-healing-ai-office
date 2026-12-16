@@ -1,43 +1,55 @@
 import { describe, expect, it } from "vitest";
-import { findPath, FLOORS, FOUNDER_SEAT, LOBBY, makeGrid, OBJECTS, regionAt, ROOMS, SEATS, TEA_POINT } from "@/lib/hq/office/map";
+import { ELEV, FLOORS, floorAtY, floorBase, floorTop, INTERIOR_W, meetingSeats, pantryOf, roomAt, ROOMS, SEATS, seatOf, slideIndex, slidePath } from "@/lib/hq/office/map";
 import { officeState, onShift } from "@/lib/hq/office/state";
 
-describe("virtual office map", () => {
-  it("gives every AI employee (AI-001…AI-033) exactly one desk", () => {
+describe("cutaway tower map", () => {
+  it("gives every AI employee (AI-001…AI-033) exactly one workstation", () => {
     const codes = SEATS.map((s) => s.code).sort();
     expect(codes).toEqual(Array.from({ length: 33 }, (_, i) => `AI-${String(i + 1).padStart(3, "0")}`));
   });
 
-  it("keeps rooms inside the grid and apart from corridors", () => {
-    for (const r of ROOMS) {
-      for (let x = r.x; x < r.x + r.w; x++) for (let y = r.y; y < r.y + r.h; y++) expect(regionAt(r.floor, x, y), `${r.id} ${x},${y}`).toBe(r.id);
-      expect(regionAt(r.floor, r.door.x, r.door.y)).toBe(r.id);
-    }
-  });
-
-  it("can walk from the elevator to every seat, door and tea point", () => {
+  it("rooms fill each floor wall-to-wall without overlapping the elevator", () => {
     for (const f of FLOORS) {
-      const grid = makeGrid(f.n);
-      for (const s of SEATS.filter((s) => s.floor === f.n)) expect(findPath(f.n, LOBBY, s, grid), `${s.code}`).not.toBeNull();
-      for (const r of ROOMS.filter((r) => r.floor === f.n)) expect(findPath(f.n, LOBBY, r.door, grid), r.id).not.toBeNull();
-      expect(findPath(f.n, LOBBY, TEA_POINT[f.n], grid), `tea ${f.n}`).not.toBeNull();
+      const rooms = ROOMS.filter((r) => r.floor === f.n).sort((a, b) => a.x0 - b.x0);
+      let x = 0;
+      for (const r of rooms) {
+        if (x === ELEV.x0) x = ELEV.x1;
+        expect(r.x0, `${r.id} starts where the previous room ends`).toBe(x);
+        expect(r.x1).toBeGreaterThan(r.x0);
+        x = r.x1;
+      }
+      expect(x).toBe(INTERIOR_W);
     }
-    expect(findPath(3, LOBBY, FOUNDER_SEAT)).not.toBeNull();
   });
 
-  it("only enters rooms through doors (walls are respected)", () => {
-    const grid = makeGrid(1);
-    const school = ROOMS.find((r) => r.id === "f1_school")!;
-    // corridor tile directly below a non-door wall tile
-    const wallX = school.x;
-    expect(grid.canStep(wallX, 10, wallX, 9)).toBe(false);
-    expect(grid.canStep(school.door.x, 10, school.door.x, 9)).toBe(true);
+  it("every floor has a pantry with a slide entrance", () => {
+    for (const f of FLOORS) expect(pantryOf(f.n).kind).toBe("pantry");
   });
 
-  it("does not place blocking furniture on doors or seats", () => {
-    const blocked = new Set(OBJECTS.filter((o) => o.blocks).flatMap((o) => Array.from({ length: o.w * o.h }, (_, i) => `${o.floor}:${o.x + (i % o.w)},${o.y + Math.floor(i / o.w)}`)));
-    for (const r of ROOMS) expect(blocked.has(`${r.floor}:${r.door.x},${r.door.y}`), r.id).toBe(false);
-    for (const s of SEATS) expect(blocked.has(`${s.floor}:${s.x},${s.y}`), s.code).toBe(false);
+  it("seats sit inside their own room", () => {
+    for (const s of SEATS) {
+      expect(roomAt(s.floor, s.x)?.id, s.code).toBe(s.room);
+      expect(s.x < ELEV.x0 || s.x > ELEV.x1).toBe(true);
+    }
+    expect(seatOf("AI-001")?.floor).toBe(3);
+  });
+
+  it("meeting rooms seat the largest department meeting (7+ people)", () => {
+    for (const r of ROOMS.filter((r) => r.kind === "meeting")) expect(meetingSeats(r).length, r.id).toBeGreaterThanOrEqual(8);
+  });
+
+  it("floors stack top to bottom and can be found from a y position", () => {
+    for (const f of FLOORS) {
+      expect(floorBase(f.n)).toBeGreaterThan(floorTop(f.n));
+      expect(floorAtY((floorTop(f.n) + floorBase(f.n)) / 2)).toBe(f.n);
+    }
+    expect(floorTop(3)).toBeLessThan(floorTop(0));
+  });
+
+  it("the slide only goes down and stops at every floor's entrance", () => {
+    const p = slidePath();
+    for (let i = 1; i < p.length; i++) expect(p[i].y).toBeGreaterThan(p[i - 1].y);
+    for (const f of FLOORS) expect(Math.abs(p[slideIndex(f.n)].y - floorBase(f.n))).toBeLessThan(30);
   });
 });
 
@@ -60,5 +72,12 @@ describe("office state (real vs visual)", () => {
   });
   it("shift windows", () => {
     expect([onShift("morning", 8), onShift("morning", 16), onShift("evening", 23), onShift("night", 3), onShift("all_day", 3)]).toEqual([true, false, true, true, true]);
+  });
+});
+
+describe("meetings in the office", () => {
+  const base = { activation: "active", is_npc: false, work_shift: "morning", counts: {} as Record<string, number> };
+  it("an agent in a live meeting shows In a meeting and is present", () => {
+    expect(officeState({ ...base, counts: { in_meeting: 1 } }, 22)).toEqual({ actual: "in_meeting", presence: "present" });
   });
 });

@@ -392,7 +392,7 @@ begin
       returning id into v_task;
       v_created := v_created + 1;
     else
-      update public.hq_tasks set meeting_id = coalesce(meeting_id, v_meeting) where id = v_task;
+      update public.hq_tasks set meeting_id = v_meeting where id = v_task;
       insert into public.hq_task_events (task_id, kind, body, actor_agent_id) values (v_task, 'comment', '在 ' || v_ref || ' ' || v_title || '中讨论，继续跟进。', v_chair);
       v_linked := v_linked + 1;
     end if;
