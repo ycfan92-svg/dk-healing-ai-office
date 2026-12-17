@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Sparkles, Bell, ListChecks, TrendingUp, Receipt, ScanLine, HandCoins, FileText, FileInput, Landmark, UserRound,
-  Building2, Store, Bot, KanbanSquare, ShieldCheck, Workflow, BookOpen, Coins, Gamepad2,
+  Building2, Store, Bot, KanbanSquare, ShieldCheck, Workflow, BookOpen, Coins, Gamepad2, MessagesSquare,
   Users, ShoppingBag, Package, BadgeCheck, Share2, Briefcase, BarChart3, CalendarCheck, Download, FolderLock, UserCog, ScrollText, Plug, Settings,
 } from "lucide-react";
 import type { Capability } from "@/lib/permissions";
@@ -18,6 +18,7 @@ export const NAV: NavGroup[] = [
   { key: "nav.hq", items: [
     { href: "/hq", key: "nav.hq_command", icon: Building2, cap: "hq.view", flag: "hq", exact: true },
     { href: "/hq/office", key: "nav.hq_office", icon: Gamepad2, cap: "hq.view", flag: "hq" },
+    { href: "/hq/meetings", key: "nav.hq_meetings", icon: MessagesSquare, cap: "hq.view", flag: "hq" },
     { href: "/hq/divisions", key: "nav.hq_divisions", icon: Store, cap: "hq.view", flag: "hq" },
     { href: "/hq/agents", key: "nav.hq_agents", icon: Bot, cap: "hq.view", flag: "hq" },
     { href: "/hq/tasks", key: "nav.hq_tasks", icon: KanbanSquare, cap: "hq.view", flag: "hq" },

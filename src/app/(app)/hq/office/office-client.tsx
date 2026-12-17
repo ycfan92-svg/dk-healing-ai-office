@@ -1,17 +1,18 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Gamepad2, LayoutList, Maximize2, Minus, Plus, X } from "lucide-react";
+import { Gamepad2, LayoutList, Maximize2, MessagesSquare, Minus, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn, formatDateTime } from "@/lib/utils";
-import { AGENT_STATE, agentStateTone, lbl, PRIORITY, SHIFT, TASK_STATUS, taskTone, tx, type Loc } from "@/lib/hq/labels";
+import { AGENT_STATE, agentStateTone, DEPT_MEETING, lbl, MEETING_KIND, PRIORITY, SHIFT, SHIFT_NAME, TASK_STATUS, taskTone, tx, type Loc } from "@/lib/hq/labels";
 import { FLOORS, roomById, ROOMS, seatOf } from "@/lib/hq/office/map";
 import { klHour, officeState, type OfficeAgent } from "@/lib/hq/office/state";
 import { NovaBox } from "../nova-box";
 import { ActivationButtons, AssignTaskButton } from "../agents/agent-actions";
 import { getOfficeSnapshot } from "./actions";
 import type { OfficeSnapshot } from "./snapshot";
+import { CallMeetingButton } from "../meetings/meeting-actions";
 import type { OfficeEngine, OfficeSelection } from "./engine";
 
 const POLL_MS = 20_000;
@@ -20,7 +21,7 @@ export function OfficeClient({ loc, initial, isOwner }: { loc: Loc; initial: Off
   const T = tx(loc);
   const [snap, setSnap] = useState(initial);
   const [mode, setMode] = useState<"game" | "list">("game");
-  const [floor, setFloor] = useState(3);
+  const [floor, setFloor] = useState(-1);
   const [sel, setSel] = useState<OfficeSelection>(null);
   const [room, setRoom] = useState<string | null>(null);
   const [hour, setHour] = useState(() => klHour(new Date(initial.at)));
@@ -60,11 +61,11 @@ export function OfficeClient({ loc, initial, isOwner }: { loc: Loc; initial: Off
         loc, perf,
         onSelect: (s) => setSel(s),
         onRoom: (r) => setRoom(r),
-        labels: { offShift: T("下班", "Off shift"), notEnabled: T("未启用", "Not enabled"), paused: T("已暂停", "Paused"), you: T("你 · Founder", "You · Founder") },
+        labels: { offShift: T("下班", "Off shift"), notEnabled: T("未启用", "Not enabled"), paused: T("已暂停", "Paused"), you: T("你 · Founder", "You · Founder"), meeting: T("● 会议进行中", "● MEETING IN PROGRESS") },
       });
       engineRef.current = engine;
       engine.setFloor(floor);
-      engine.setData(snapRef.current.agents, snapRef.current.events, klHour(), snapRef.current.security);
+      engine.setData(snapRef.current.agents, snapRef.current.events, klHour(), snapRef.current.security, snapRef.current.meetings);
     });
     return () => { cancelled = true; engine?.destroy(); engineRef.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -72,7 +73,7 @@ export function OfficeClient({ loc, initial, isOwner }: { loc: Loc; initial: Off
 
   useEffect(() => {
     snapRef.current = snap;
-    engineRef.current?.setData(snap.agents, snap.events, hour, snap.security);
+    engineRef.current?.setData(snap.agents, snap.events, hour, snap.security, snap.meetings);
   }, [snap, hour]);
   useEffect(() => { engineRef.current?.setFloor(floor); }, [floor]);
   useEffect(() => { engineRef.current?.select(sel?.type === "agent" ? sel.id : sel?.type === "founder" ? "FOUNDER" : null); }, [sel]);
@@ -98,6 +99,7 @@ export function OfficeClient({ loc, initial, isOwner }: { loc: Loc; initial: Off
         </div>
         {mode === "game" && (
           <div className="inline-flex flex-wrap gap-1">
+            <button onClick={() => { setFloor(-1); engineRef.current?.fit(); }} className={cn("rounded-full border px-3 py-1 text-xs", floor === -1 ? "border-gold bg-gold-soft text-gold" : "border-border text-muted hover:text-foreground")}>{T("全楼", "Whole tower")}</button>
             {FLOORS.map((f) => (
               <button key={f.n} onClick={() => { setFloor(f.n); setSel(null); }} className={cn("rounded-full border px-3 py-1 text-xs", floor === f.n ? "border-gold bg-gold-soft text-gold" : "border-border text-muted hover:text-foreground")}>
                 {f.n === 0 ? "G" : `${f.n}F`} <span className="text-[10px] opacity-70">· {onFloor(f.n)}</span>
@@ -115,7 +117,9 @@ export function OfficeClient({ loc, initial, isOwner }: { loc: Loc; initial: Off
         <div className="relative h-[calc(100dvh-230px)] min-h-[420px] overflow-hidden rounded-xl border border-border bg-surface-2">
           <canvas ref={canvasRef} className="block touch-none select-none" aria-label={T("虚拟办公室", "Virtual office")} />
           <div className="absolute left-3 top-3 max-w-[60%] rounded-lg bg-surface/90 px-3 py-2 text-xs shadow-sm backdrop-blur">
-            <p className="font-semibold">{loc === "zh" ? FLOORS.find((f) => f.n === floor)?.name_zh : FLOORS.find((f) => f.n === floor)?.name}</p>
+            <p className="font-semibold">{floor === -1 ? T("DK AI 总部大楼 · 全景", "DK AI HQ tower · overview") : loc === "zh" ? FLOORS.find((f) => f.n === floor)?.name_zh : FLOORS.find((f) => f.n === floor)?.name}</p>
+            {snap.meetings.length > 0 && <Link href={snap.meetings.length === 1 ? `/hq/meetings/${snap.meetings[0].id}` : "/hq/meetings"} className="mt-0.5 flex items-center gap-1 truncate text-gold hover:underline"><MessagesSquare className="size-3 shrink-0" />{T("开会中：", "In session: ")}{snap.meetings.map((m) => lbl(loc, MEETING_KIND, m.kind)).join("、")} →</Link>}
+            {snap.handover && <Link href="/hq/meetings?view=handover" className="mt-0.5 block truncate text-muted hover:text-gold">🔁 {T("最新交班：", "Latest handover: ")}{lbl(loc, SHIFT_NAME, snap.handover.to_shift)} · {snap.handover.title}</Link>}
             {room && <button className="mt-0.5 text-gold hover:underline" onClick={() => setSel({ type: "room", id: room })}>{T("你在：", "You are in: ")}{loc === "zh" ? roomById(room)?.name_zh : roomById(room)?.name} →</button>}
           </div>
           <div className={cn("absolute top-3 flex flex-col gap-1", sel ? "right-3 md:right-[400px]" : "right-3")}>
@@ -137,8 +141,8 @@ export function OfficeClient({ loc, initial, isOwner }: { loc: Loc; initial: Off
         <ManagementList loc={loc} snap={snap} hour={hour} onAgent={(id) => setSel({ type: "agent", id })} selected={agent} isOwner={isOwner} onClose={() => setSel(null)} />
       )}
       <p className="text-[11px] text-muted">
-        {T("头上的状态图标、亮着的电脑屏幕及交接文件动作来自真实任务记录；走动、喝咖啡、清洁、巡逻属于画面模拟，不调用 AI、不产生费用。没有任务的员工显示待命。键盘 WASD / 方向键控制你的角色，点击地板走过去，拖动平移，滚轮或双指缩放。",
-          "Status icons, lit monitors and document hand-offs come from real task records; walking, coffee, cleaning and patrols are visual simulation with no AI cost. Agents without tasks are on standby. WASD / arrow keys move your character, click the floor to walk, drag to pan, scroll or pinch to zoom.")}
+        {T("头上的状态图标、亮着的电脑屏幕、走进会议室开会及交接文件动作来自真实记录；走动、喝咖啡、玩滑梯、清洁、扫地机器人、巡逻属于画面模拟，不调用 AI、不产生费用。没有任务的员工显示待命。A/D 或 ←/→ 走动，在电梯前按 W/S 上下楼，在茶水间滑梯口按 S 或点击滑梯就会滑下去；点击地板走过去，点击房间上半部看房间资料，拖动平移，滚轮或双指缩放。",
+          "Status icons, lit monitors, walking into the meeting room and document hand-offs come from real records; walking, coffee, the slide, cleaning, robot vacuums and patrols are visual simulation with no AI cost. Agents without tasks are on standby. A/D or ←/→ to walk, W/S at the elevator to change floors, S at a pantry slide entrance or click the slide to slide down; click the floor to walk, the upper part of a room for its details, drag to pan, scroll or pinch to zoom.")}
       </p>
     </div>
   );
@@ -193,7 +197,7 @@ function AgentPanel({ loc, a, snap, hour, isOwner }: { loc: Loc; a: OfficeAgent;
             <AssignTaskButton loc={loc} agentId={a.id} divisions={snap.divisions.map((d) => ({ value: d.id, label: d.name }))} />
             <Button asChild size="sm" variant="outline"><Link href={`/hq/agents/${a.id}`}>{T("完整档案及 KPI", "Full profile & KPIs")}</Link></Button>
             {isOwner && <ActivationButtons loc={loc} id={a.id} activation={a.activation} />}
-            <Button size="sm" variant="outline" disabled title={T("AI 会议系统在 Phase 3 启用", "Meeting engine arrives in Phase 3")}>{T("召集开会 · Phase 3", "Call meeting · Phase 3")}</Button>
+            {a.department && DEPT_MEETING[a.department] && <CallMeetingButton kind={DEPT_MEETING[a.department]} label={T(`召开${lbl(loc, MEETING_KIND, DEPT_MEETING[a.department])}`, `Call ${lbl(loc, MEETING_KIND, DEPT_MEETING[a.department])}`)} />}
           </div>
         </>
       )}
@@ -215,7 +219,8 @@ function RoomPanel({ loc, roomId, snap, hour, onAgent }: { loc: Loc; roomId: str
         <p className="font-semibold">{loc === "zh" ? r.name_zh : r.name}</p>
         <p className="text-xs text-muted">{loc === "zh" ? FLOORS.find((f) => f.n === r.floor)?.name_zh : FLOORS.find((f) => f.n === r.floor)?.name}</p>
       </div>
-      {r.note_zh && <p className="rounded-lg bg-surface-2/60 p-2 text-xs text-muted">{T(r.note_zh, "AI meetings arrive in Phase 3 (meeting engine).")}</p>}
+      {r.note_zh && <p className="rounded-lg bg-surface-2/60 p-2 text-xs text-muted">{T(r.note_zh, "Department meetings run on a schedule (rule mode, no AI cost). Attendees walk in here during a meeting.")} <Link className="text-gold hover:underline" href="/hq/meetings">{T("会议中心 →", "Meeting centre →")}</Link></p>}
+      {snap.meetings.filter((m) => m.room_code === r.id).map((m) => <Link key={m.id} href={`/hq/meetings/${m.id}`} className="block rounded-lg bg-info-soft p-2 text-xs text-info hover:underline">{T("正在开会：", "In session: ")}{m.title} →</Link>)}
       {r.kind === "founder" && <p className="text-xs text-muted">{T(`你的办公室。待批准事项：${snap.pendingApprovals}`, `Your office. Pending approvals: ${snap.pendingApprovals}`)} · <Link className="text-gold hover:underline" href="/hq/approvals">{T("审批中心", "Approval centre")}</Link> · <Link className="text-gold hover:underline" href="/hq">{T("CEO 指挥中心", "Command centre")}</Link></p>}
       {division && <p className="text-xs"><Link className="text-gold hover:underline" href={`/hq/divisions/${division.id}`}>{T(`查看 ${division.name} 业绩 →`, `${division.name} performance →`)}</Link></p>}
       {people.length > 0 && (

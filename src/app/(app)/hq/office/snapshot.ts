@@ -8,7 +8,11 @@ export type OfficeEvent = {
   actor: string | null; task_id: string; ref_no: string | null; title: string | null; assignee: string | null; auto_closed: boolean;
 };
 export type OfficeTask = { id: string; ref_no: string | null; title: string; status: string; priority: string; assignee: string | null; due_date: string | null };
+export type OfficeMeeting = { id: string; ref_no: string | null; kind: string; title: string; room_code: string | null; chair: string | null; participants: string[]; ended_at: string | null };
+export type OfficeHandover = { id: string; to_shift: string; title: string; body: string; created_at: string } | null;
 export type OfficeSnapshot = {
+  meetings: OfficeMeeting[];
+  handover: OfficeHandover;
   at: string;
   agents: OfficeAgent[];
   tasks: OfficeTask[];
@@ -26,7 +30,8 @@ export async function loadOfficeSnapshot(): Promise<OfficeSnapshot> {
   const supabase = await createClient();
   const todayStart = new Date(`${myDateIso()}T00:00:00+08:00`).toISOString();
   const monthStart = new Date(`${myDateIso().slice(0, 8)}01T00:00:00+08:00`).toISOString();
-  const [agentsRes, depts, open, done, autos, events, approvals, usage, divisions] = await Promise.all([
+  const nowIso = new Date().toISOString();
+  const [agentsRes, depts, open, done, autos, events, approvals, usage, divisions, meetingsRes, handoverRes] = await Promise.all([
     supabase.from("ai_agents").select("id, employee_code, name, avatar, avatar_color, job_title, job_title_zh, department_id, activation, is_npc, work_shift").order("sort_order"),
     supabase.from("hq_departments").select("id, code"),
     supabase.from("hq_tasks").select("id, ref_no, title, status, priority, assignee_agent_id, due_date, created_by_agent_id").not("status", "in", "(completed,cancelled,failed)").order("created_at", { ascending: false }).limit(800),
@@ -36,12 +41,16 @@ export async function loadOfficeSnapshot(): Promise<OfficeSnapshot> {
     supabase.from("hq_approval_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("hq_ai_usage_logs").select("agent_id, cost_usd").gte("created_at", monthStart).limit(5000),
     supabase.from("business_divisions").select("id, code, name").order("sort_order"),
+    supabase.from("hq_meetings").select("id, ref_no, kind, title, room_code, chair_agent_id, participant_ids, ended_at").eq("status", "in_progress").gt("ended_at", nowIso).order("started_at").limit(10),
+    supabase.from("hq_shift_handovers").select("id, to_shift, title, body, created_at").order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
+  const meetings: OfficeMeeting[] = (meetingsRes.data ?? []).map((m) => ({ id: m.id, ref_no: m.ref_no, kind: m.kind, title: m.title, room_code: m.room_code, chair: m.chair_agent_id, participants: m.participant_ids ?? [], ended_at: m.ended_at }));
   const deptCode = new Map((depts.data ?? []).map((d) => [d.id, d.code]));
   const counts = new Map<string, Record<string, number>>();
   const bump = (id: string | null, k: string) => { if (!id) return; const c = counts.get(id) ?? {}; c[k] = (c[k] ?? 0) + 1; counts.set(id, c); };
   for (const t of open.data ?? []) { bump(t.assignee_agent_id, t.status); bump(t.assignee_agent_id, "open"); }
   for (const a of autos.data ?? []) bump(a.agent_id, "failing");
+  for (const m of meetings) for (const p of m.participants) bump(p, "in_meeting");
   const doneBy = new Map<string, number>();
   for (const t of done.data ?? []) if (t.assignee_agent_id) doneBy.set(t.assignee_agent_id, (doneBy.get(t.assignee_agent_id) ?? 0) + 1);
   const cost = new Map<string, number>();
@@ -77,5 +86,7 @@ export async function loadOfficeSnapshot(): Promise<OfficeSnapshot> {
     pendingApprovals: approvals.count ?? 0,
     security: { ok: secOpen === 0, open: secOpen },
     divisions: divisions.data ?? [],
+    meetings,
+    handover: handoverRes.data ?? null,
   };
 }

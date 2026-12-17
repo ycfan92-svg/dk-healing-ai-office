@@ -104,6 +104,12 @@ Supabase 后台 → **Authentication**：
 
 全部自动化都是 SQL 规则（Tier 0），不会产生任何 AI 费用。AI 模型、WhatsApp 等显示 Not Connected，直到你决定接入。
 
+### AI 总部 Phase 3 升级：自动会议 + 交班（只需一次，先完成 Phase 1）
+
+1. 把 PR 合并到 `main`（Netlify 自动部署）。
+2. Supabase → SQL Editor → New query → 贴上 `supabase/deploy/upgrade_hq_phase3.sql` 全部内容 → Run。
+3. 登录网站 → AI 总部 → 会议中心，可按「立即召开」试一次。会议和交班都是规则模式，不会产生 AI 费用。
+
 ## 9. 以后要升级时
 
 使用量增加后，可以只升级其中一项：Supabase Pro（自动每日备份、8 GB 数据库、100 GB 文件，不会暂停）或 Netlify Personal/Pro（更多 credits，可选新加坡服务器）。代码不需要修改。

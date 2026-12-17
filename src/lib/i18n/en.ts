@@ -4,7 +4,7 @@ export const en = {
   // nav groups
   "nav.hq": "AI Headquarters", "nav.hq_command": "CEO Command Centre", "nav.hq_divisions": "Business Divisions", "nav.hq_agents": "AI Employees",
   "nav.hq_tasks": "Task Centre", "nav.hq_approvals": "Approval Centre", "nav.hq_automations": "Automation Centre", "nav.hq_knowledge": "Corporate Brain",
-  "nav.hq_ai_usage": "AI Cost", "nav.hq_office": "Virtual Office",
+  "nav.hq_ai_usage": "AI Cost", "nav.hq_office": "Virtual Office", "nav.hq_meetings": "Meeting Centre",
   "nav.workspace": "Workspace", "nav.finance": "Finance", "nav.business": "Business", "nav.accounting": "Accounting", "nav.administration": "Administration",
   "nav.overview": "Overview", "nav.assistant": "AI Assistant", "nav.notifications": "Notifications", "nav.tasks": "Tasks",
   "nav.revenue": "Revenue", "nav.expenses": "Expenses", "nav.scanner": "Receipt Scanner", "nav.claims": "Claims & Reimbursements",
